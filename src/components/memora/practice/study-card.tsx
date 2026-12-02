@@ -3,7 +3,7 @@
 import { AlertTriangle, ArrowRight, Check, Headphones, PauseCircle, PencilLine, RotateCcw, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { checkAnswer, type AnswerCheck, type DiffPart } from "@/lib/memora/answer-check";
 import { autoGrade, ratingLabels } from "@/lib/memora/auto-grade";
 import { cardKindLabels, renderCard, type RenderedCard } from "@/lib/memora/card-render";
@@ -93,8 +93,8 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
   const router = useRouter();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const cueRef = useRef<HTMLDivElement>(null);
-  const cueTopBeforeReveal = useRef<number | null>(null);
+  const cueAreaRef = useRef<HTMLDivElement>(null);
+  const [cueAreaHeight, setCueAreaHeight] = useState<number | null>(null);
   const [now] = useState(() => new Date());
   const [showOverride, setShowOverride] = useState(false);
   const view = useMemo(() => renderCard(card.kind, card.lemma, card.content), [card]);
@@ -132,25 +132,15 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
     if (view.kind === "listening" && view.audio) void playEnglish(view.audio, { rate: 0.85 });
   }, [card.id, view.kind, view.audio]);
 
-  /** Remembers where the cue stands, so the reveal can glide it instead of jumping. */
+  /**
+   * The answer panel is taller than the input, and the cue is centred in the
+   * card: keep the cue area's height, so the cue stays put and the panel opens
+   * below it (the page then scrolls smoothly to "Далі") instead of jumping.
+   */
   const startReveal = useCallback(() => {
-    cueTopBeforeReveal.current = cueRef.current?.getBoundingClientRect().top ?? null;
+    setCueAreaHeight(cueAreaRef.current?.offsetHeight ?? null);
     reveal();
   }, [reveal]);
-
-  // The answer panel is taller than the input: the centred cue moves up. Glide it (FLIP, transform only).
-  useLayoutEffect(() => {
-    const before = cueTopBeforeReveal.current;
-    cueTopBeforeReveal.current = null;
-    const element = cueRef.current;
-    if (!isRevealed || before === null || !element) return;
-    const shift = before - element.getBoundingClientRect().top;
-    if (Math.abs(shift) < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    element.animate([{ transform: `translateY(${shift}px)` }, { transform: "translateY(0)" }], {
-      duration: 320,
-      easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-    });
-  }, [isRevealed]);
 
   // Keep the "Далі" button on screen after checking (phones).
   useEffect(() => {
@@ -216,49 +206,49 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
       <CardTopBar card={card} kindLabel={cardKindLabels[view.kind]} onPause={() => pause(card.id)} />
 
       <div
+        ref={cueAreaRef}
         className={`flex flex-1 flex-col justify-center px-5 pb-5 pt-3 md:px-10 md:pb-7 md:pt-4 ${
           isShortCue ? "text-center" : ""
         }`}
+        style={isRevealed && cueAreaHeight ? { minHeight: cueAreaHeight } : undefined}
       >
-        <div ref={cueRef}>
-          <p className="text-sm text-muted">{view.instruction}</p>
-          {isListening ? (
-            <div className="mt-3 flex justify-center">
-              <button
-                aria-label="Прослухати ще раз"
-                className="inline-flex h-14 items-center gap-2.5 rounded-2xl border border-accent/30 bg-accent-soft px-6 text-base font-semibold text-accent transition hover:border-accent/60 active:scale-[0.98]"
-                onClick={() => view.audio && void playEnglish(view.audio, { rate: 0.85 })}
-                type="button"
-              >
-                <Headphones className="size-5" />
-                Прослухати
-              </button>
-            </div>
-          ) : (
-            <h2
-              className={`mt-1.5 text-balance font-semibold leading-snug tracking-tight ${
-                isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl"
-              }`}
-              lang={view.cueLanguage}
+        <p className="text-sm text-muted">{view.instruction}</p>
+        {isListening ? (
+          <div className="mt-3 flex justify-center">
+            <button
+              aria-label="Прослухати ще раз"
+              className="inline-flex h-14 items-center gap-2.5 rounded-2xl border border-accent/30 bg-accent-soft px-6 text-base font-semibold text-accent transition hover:border-accent/60 active:scale-[0.98]"
+              onClick={() => view.audio && void playEnglish(view.audio, { rate: 0.85 })}
+              type="button"
             >
-              {view.cue}
-            </h2>
-          )}
-          {view.kind === "recognition" && view.audio ? (
-            <div className={`mt-1 ${isShortCue ? "flex justify-center" : ""}`}>
-              <SpeakButton text={view.audio} />
-            </div>
-          ) : null}
-          {view.context ? (
-            <p
-              className={`mt-2 text-[15px] leading-6 ${view.context.language === "en" ? "italic text-text-2" : "text-muted"}`}
-              lang={view.context.language}
-            >
-              {view.context.text}
-            </p>
-          ) : null}
-          {view.hint && !isRevealed ? <p className="mt-1.5 text-xs text-faint">{view.hint}</p> : null}
-        </div>
+              <Headphones className="size-5" />
+              Прослухати
+            </button>
+          </div>
+        ) : (
+          <h2
+            className={`mt-1.5 text-balance font-semibold leading-snug tracking-tight ${
+              isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl"
+            }`}
+            lang={view.cueLanguage}
+          >
+            {view.cue}
+          </h2>
+        )}
+        {view.kind === "recognition" && view.audio ? (
+          <div className={`mt-1 ${isShortCue ? "flex justify-center" : ""}`}>
+            <SpeakButton text={view.audio} />
+          </div>
+        ) : null}
+        {view.context ? (
+          <p
+            className={`mt-2 text-[15px] leading-6 ${view.context.language === "en" ? "italic text-text-2" : "text-muted"}`}
+            lang={view.context.language}
+          >
+            {view.context.text}
+          </p>
+        ) : null}
+        {view.hint && !isRevealed ? <p className="mt-1.5 text-xs text-faint">{view.hint}</p> : null}
       </div>
 
       {!isRevealed ? (
