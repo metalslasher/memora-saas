@@ -14,3 +14,4 @@ minimumReleaseAgeExclude:
   - '@supabase/supabase-js@2.119.2'
 overrides:
   vite: "8.1.7"
+  cross-spawn: "7.1.2"
