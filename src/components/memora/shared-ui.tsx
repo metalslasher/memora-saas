@@ -127,7 +127,7 @@ export function Toast({
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[70] flex justify-center px-4 lg:bottom-6">
       <div
         key={toast.id}
-        className={`animate-rise pointer-events-auto flex max-w-lg items-center gap-3 rounded-2xl border bg-surface-3/95 py-2.5 pl-4 pr-2 text-sm shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl ${toneClass}`}
+        className={`animate-rise pointer-events-auto flex max-w-lg items-center gap-3 rounded-2xl border bg-surface-3/95 py-2.5 pl-4 pr-2 text-sm shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] ${toneClass}`}
         role={toast.tone === "error" ? "alert" : "status"}
       >
         {toast.tone === "error" ? (
@@ -508,7 +508,7 @@ export function Dialog({
     >
       <button
         aria-label="Закрити"
-        className="animate-fade absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+        className="animate-fade absolute inset-0 cursor-default bg-black/75"
         onClick={onClose}
         tabIndex={-1}
         type="button"

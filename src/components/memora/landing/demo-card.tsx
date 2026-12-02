@@ -20,6 +20,14 @@ const gradeNote: Record<ReviewRating, { tone: string; text: string }> = {
   easy: { tone: "bg-accent-soft text-accent", text: "Швидко й точно — пауза буде довшою." },
 };
 
+/** Colour of the line the reveal draws, as on the practice card. */
+const revealLineTone: Record<ReviewRating, string> = {
+  again: "via-danger",
+  hard: "via-amber",
+  good: "via-accent",
+  easy: "via-accent",
+};
+
 const verdictText = {
   exact: "Точно",
   close: "Є описка",
@@ -76,21 +84,34 @@ export function DemoCard() {
       </div>
 
       {result && note ? (
-        <div className="animate-reveal border-t border-line/70 bg-surface-1/40 px-4 py-4">
+        <div className="reveal-panel border-t border-line/70 bg-surface-1/40 px-4 py-4">
+          <div
+            aria-hidden="true"
+            className={`reveal-line pointer-events-none absolute inset-x-0 -top-px h-0.5 bg-gradient-to-r from-transparent to-transparent ${revealLineTone[result.rating]}`}
+          />
           <div className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 text-xl font-semibold tracking-tight text-accent-strong" lang="en">
+            <p className="reveal-flip min-w-0 flex-1 text-xl font-semibold tracking-tight text-accent-strong" lang="en">
               figure out
             </p>
             <PlayClip label="Прослухати речення" src="/landing/figured-it-out.mp3" />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {result.verdict ? (
-              <span className="rounded-md bg-surface-4 px-2 py-1 text-text-2">{verdictText[result.verdict]}</span>
+              <span className="reveal-pop rounded-md bg-surface-4 px-2 py-1 text-text-2" style={{ "--d": "80ms" } as React.CSSProperties}>
+                {verdictText[result.verdict]}
+              </span>
             ) : null}
-            <span className={`rounded-md px-2 py-1 ${note.tone}`}>Оцінка: {ratingLabels[result.rating]}</span>
+            <span className={`reveal-pop rounded-md px-2 py-1 ${note.tone}`}>Оцінка: {ratingLabels[result.rating]}</span>
           </div>
-          <p className="mt-2 text-sm text-muted">{note.text}</p>
-          <button className={buttonClass("secondary", "md", "mt-3 w-full")} onClick={reset} type="button">
+          <p className="reveal-item mt-2 text-sm text-muted" style={{ "--d": "120ms" } as React.CSSProperties}>
+            {note.text}
+          </p>
+          <button
+            className={buttonClass("secondary", "md", "reveal-item mt-3 w-full")}
+            onClick={reset}
+            style={{ "--d": "150ms" } as React.CSSProperties}
+            type="button"
+          >
             <RotateCcw className="size-4" />
             Ще раз
           </button>

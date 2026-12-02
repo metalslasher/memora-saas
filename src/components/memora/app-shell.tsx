@@ -11,6 +11,7 @@ import { addGoalTime, pluralizeDays, streakMessage } from "@/lib/memora/streak";
 import type { GoalSync, StreakSummary } from "@/lib/memora/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { LogoMark, Wordmark } from "./brand";
+import { LaunchSplash } from "./launch-splash";
 import { Toast, type ToastMessage } from "./shared-ui";
 import { isNavActive, navigationItems, sectionTitle } from "./types";
 import { formatError } from "./utils";
@@ -138,6 +139,8 @@ export function AppShell({ children, email, streak, dueCount, timezone, sidebarC
           <MobileTopBar pathname={pathname} streak={live.streak} />
           <main className="pb-safe-nav mx-auto w-full max-w-[1200px] px-4 pt-5 md:px-6 md:pt-8 lg:px-10 lg:pb-12">
             {children}
+            {/* After the page on purpose: it shows while the page's loading screen is its sibling. */}
+            <LaunchSplash />
           </main>
         </div>
         <MobileTabBar dueCount={live.dueCount} pathname={pathname} />

@@ -3,7 +3,7 @@
 import { AlertTriangle, ArrowRight, Check, Headphones, PauseCircle, PencilLine, RotateCcw, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { checkAnswer, type AnswerCheck, type DiffPart } from "@/lib/memora/answer-check";
 import { autoGrade, ratingLabels } from "@/lib/memora/auto-grade";
 import { cardKindLabels, renderCard, type RenderedCard } from "@/lib/memora/card-render";
@@ -35,6 +35,17 @@ const ratingTone: Record<ReviewRating, { soft: string; solid: string }> = {
     soft: "border-violet/25 bg-violet-soft text-violet hover:border-violet/60",
     solid: "border-violet bg-violet text-accent-ink",
   },
+};
+
+/** Colour of the line the reveal draws: the verdict at a glance. */
+const revealLineTone: Record<AnswerCheck["verdict"], string> = {
+  exact: "via-accent",
+  form: "via-amber",
+  synonym: "via-amber",
+  close: "via-amber",
+  different: "via-danger",
+  self: "via-violet",
+  empty: "via-violet",
 };
 
 const verdictMeta: Record<AnswerCheck["verdict"], { label: string; className: string }> = {
@@ -82,6 +93,8 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
   const router = useRouter();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
+  const cueTopBeforeReveal = useRef<number | null>(null);
   const [now] = useState(() => new Date());
   const [showOverride, setShowOverride] = useState(false);
   const view = useMemo(() => renderCard(card.kind, card.lemma, card.content), [card]);
@@ -119,6 +132,26 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
     if (view.kind === "listening" && view.audio) void playEnglish(view.audio, { rate: 0.85 });
   }, [card.id, view.kind, view.audio]);
 
+  /** Remembers where the cue stands, so the reveal can glide it instead of jumping. */
+  const startReveal = useCallback(() => {
+    cueTopBeforeReveal.current = cueRef.current?.getBoundingClientRect().top ?? null;
+    reveal();
+  }, [reveal]);
+
+  // The answer panel is taller than the input: the centred cue moves up. Glide it (FLIP, transform only).
+  useLayoutEffect(() => {
+    const before = cueTopBeforeReveal.current;
+    cueTopBeforeReveal.current = null;
+    const element = cueRef.current;
+    if (!isRevealed || before === null || !element) return;
+    const shift = before - element.getBoundingClientRect().top;
+    if (Math.abs(shift) < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    element.animate([{ transform: `translateY(${shift}px)` }, { transform: "translateY(0)" }], {
+      duration: 320,
+      easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    });
+  }, [isRevealed]);
+
   // Keep the "Далі" button on screen after checking (phones).
   useEffect(() => {
     if (isRevealed) actionsRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -135,10 +168,10 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
       if (!isRevealed) {
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
-          reveal();
+          startReveal();
         } else if (event.key === " " && !isTyping) {
           event.preventDefault();
-          reveal();
+          startReveal();
         } else if (isUndoKey && !isTyping && canUndo) {
           undo();
         }
@@ -162,7 +195,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
 
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [canUndo, grade, isRevealed, isSelfRated, reveal, suggested, undo]);
+  }, [canUndo, grade, isRevealed, isSelfRated, startReveal, suggested, undo]);
 
   /** Rates the card first, so it does not come back, then opens the word. */
   function fixWord(focus: "translation" | "example") {
@@ -187,43 +220,45 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
           isShortCue ? "text-center" : ""
         }`}
       >
-        <p className="text-sm text-muted">{view.instruction}</p>
-        {isListening ? (
-          <div className="mt-3 flex justify-center">
-            <button
-              aria-label="Прослухати ще раз"
-              className="inline-flex h-14 items-center gap-2.5 rounded-2xl border border-accent/30 bg-accent-soft px-6 text-base font-semibold text-accent transition hover:border-accent/60 active:scale-[0.98]"
-              onClick={() => view.audio && void playEnglish(view.audio, { rate: 0.85 })}
-              type="button"
+        <div ref={cueRef}>
+          <p className="text-sm text-muted">{view.instruction}</p>
+          {isListening ? (
+            <div className="mt-3 flex justify-center">
+              <button
+                aria-label="Прослухати ще раз"
+                className="inline-flex h-14 items-center gap-2.5 rounded-2xl border border-accent/30 bg-accent-soft px-6 text-base font-semibold text-accent transition hover:border-accent/60 active:scale-[0.98]"
+                onClick={() => view.audio && void playEnglish(view.audio, { rate: 0.85 })}
+                type="button"
+              >
+                <Headphones className="size-5" />
+                Прослухати
+              </button>
+            </div>
+          ) : (
+            <h2
+              className={`mt-1.5 text-balance font-semibold leading-snug tracking-tight ${
+                isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl"
+              }`}
+              lang={view.cueLanguage}
             >
-              <Headphones className="size-5" />
-              Прослухати
-            </button>
-          </div>
-        ) : (
-          <h2
-            className={`mt-1.5 text-balance font-semibold leading-snug tracking-tight ${
-              isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl"
-            }`}
-            lang={view.cueLanguage}
-          >
-            {view.cue}
-          </h2>
-        )}
-        {view.kind === "recognition" && view.audio ? (
-          <div className={`mt-1 ${isShortCue ? "flex justify-center" : ""}`}>
-            <SpeakButton text={view.audio} />
-          </div>
-        ) : null}
-        {view.context ? (
-          <p
-            className={`mt-2 text-[15px] leading-6 ${view.context.language === "en" ? "italic text-text-2" : "text-muted"}`}
-            lang={view.context.language}
-          >
-            {view.context.text}
-          </p>
-        ) : null}
-        {view.hint && !isRevealed ? <p className="mt-1.5 text-xs text-faint">{view.hint}</p> : null}
+              {view.cue}
+            </h2>
+          )}
+          {view.kind === "recognition" && view.audio ? (
+            <div className={`mt-1 ${isShortCue ? "flex justify-center" : ""}`}>
+              <SpeakButton text={view.audio} />
+            </div>
+          ) : null}
+          {view.context ? (
+            <p
+              className={`mt-2 text-[15px] leading-6 ${view.context.language === "en" ? "italic text-text-2" : "text-muted"}`}
+              lang={view.context.language}
+            >
+              {view.context.text}
+            </p>
+          ) : null}
+          {view.hint && !isRevealed ? <p className="mt-1.5 text-xs text-faint">{view.hint}</p> : null}
+        </div>
       </div>
 
       {!isRevealed ? (
@@ -249,7 +284,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
             onChange={(event) => setResponseText(event.currentTarget.value)}
           />
           <div className="mt-3 flex gap-2">
-            <Button className="flex-1" size="lg" variant="primary" onClick={reveal}>
+            <Button className="flex-1" size="lg" variant="primary" onClick={startReveal}>
               {typed ? "Перевірити" : view.selfGraded ? "Показати відповідь" : "Не знаю — показати"}
               <Kbd>Enter</Kbd>
             </Button>
@@ -261,10 +296,16 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
           </div>
         </div>
       ) : (
-        <div className="animate-reveal border-t border-line/70 bg-surface-1/40 px-5 py-4 md:px-10 md:py-6">
+        <div className="reveal-panel border-t border-line/70 bg-surface-1/40 px-5 py-4 md:px-10 md:py-6">
+          <div
+            aria-hidden="true"
+            className={`reveal-line pointer-events-none absolute inset-x-0 -top-px h-0.5 bg-gradient-to-r from-transparent to-transparent ${
+              revealLineTone[check?.verdict ?? "self"]
+            }`}
+          />
           <RevealedAnswer check={check} typed={typed} view={view} />
           {isLeech ? <LeechPanel onFix={fixWord} onPause={() => pause(card.id)} /> : null}
-          <div ref={actionsRef} className="mt-4 scroll-mb-24">
+          <div ref={actionsRef} className="reveal-item mt-4 scroll-mb-24" style={{ "--d": "150ms" } as React.CSSProperties}>
             {isSelfRated ? (
               <SelfRating intervals={intervals} suggested={suggested} onGrade={grade} />
             ) : (
@@ -322,7 +363,7 @@ function RevealedAnswer({ check, typed, view }: { check: AnswerCheck | null; typ
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-faint">Відповідь</p>
           <p
-            className={`mt-1 font-semibold leading-snug tracking-tight text-accent-strong ${
+            className={`reveal-flip mt-1 font-semibold leading-snug tracking-tight text-accent-strong ${
               view.answer.length > 60 ? "text-lg md:text-xl" : "text-2xl md:text-[28px]"
             }`}
             lang={view.answerLanguage}
@@ -330,7 +371,7 @@ function RevealedAnswer({ check, typed, view }: { check: AnswerCheck | null; typ
             {view.answer}
           </p>
           {view.meaning || view.partOfSpeech ? (
-            <p className="mt-0.5 text-sm text-muted">
+            <p className="reveal-item mt-0.5 text-sm text-muted">
               {view.meaning}
               {view.meaning && view.partOfSpeech ? " · " : ""}
               {view.partOfSpeech ? <span className="text-faint">{view.partOfSpeech}</span> : null}
@@ -343,7 +384,7 @@ function RevealedAnswer({ check, typed, view }: { check: AnswerCheck | null; typ
       {typed && check ? <AnswerComparison check={check} typed={typed} /> : null}
 
       {view.example ? (
-        <div className="mt-3 rounded-2xl border border-line bg-surface-2/70 px-4 py-2.5">
+        <div className="reveal-item mt-3 rounded-2xl border border-line bg-surface-2/70 px-4 py-2.5" style={{ "--d": "120ms" } as React.CSSProperties}>
           <div className="flex items-start gap-2">
             <p className="min-w-0 flex-1 text-[15px] italic leading-6 text-text-2" lang="en">
               {view.example.en}
@@ -377,14 +418,14 @@ function AnswerComparison({ check, typed }: { check: AnswerCheck; typed: string 
   const verdict = verdictMeta[check.verdict];
 
   return (
-    <div className="mt-3 rounded-2xl border border-line bg-surface-2/70 px-4 py-2.5">
+    <div className="reveal-item mt-3 rounded-2xl border border-line bg-surface-2/70 px-4 py-2.5" style={{ "--d": "90ms" } as React.CSSProperties}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="text-xs text-faint">Твоя відповідь</span>
         <span className="min-w-0 flex-1 break-words text-[15px] text-text" data-testid="typed-answer">
           {check.diff ? <DiffText parts={check.diff.typed} wrongClass="text-danger line-through decoration-danger/70" /> : typed}
         </span>
         {verdict.label ? (
-          <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${verdict.className}`}>
+          <span className={`reveal-pop inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${verdict.className}`}>
             {check.verdict === "exact" ? <Check className="size-3.5" /> : null}
             {verdict.label}
           </span>
