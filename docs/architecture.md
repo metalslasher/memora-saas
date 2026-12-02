@@ -32,6 +32,11 @@ project `whqfpktgwwctqhqvsoqm`. Preview і прод ділять одну БД.
 Серія у верхній панелі й сайдбарі показується лише з 1 дня; «вогник» світиться, коли ціль дня виконано (`goalMet`). `components/memora/pwa.ts` — реєстрація service worker
 (лише production) і `useInstallPrompt` (подія `beforeinstallprompt`): кнопка «Встановити» у верхній панелі
 (зникає на 30 днів після «Ні») і блок «Memora на телефоні» в Профілі.
+Запуск PWA: `components/memora/launch-splash.tsx` стоїть в оболонці одразу після сторінки — копія сплешу Android
+(іконка маніфесту 128 px по центру). CSS (`globals.css`) показує її, лише поки сусід — `app/app/loading.tsx`
+(`data-page-loading`), і розчиняє, коли сторінка дострімилась; після цього компонент знімається. Анімації — класи в
+`globals.css` (лише transform/opacity): `animate-card|rise|fade|sheet|pop|reveal`, показ відповіді — `reveal-panel`,
+`reveal-line`, `reveal-flip`, `reveal-item` (затримка через `--d`), `reveal-pop`; `prefers-reduced-motion` — без руху.
 
 ## Лендінг
 Статична сторінка (`force-static`, рендер під час збірки), серверні компоненти в `components/memora/landing/`:
