@@ -4,7 +4,18 @@ import { Pause, Volume2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 /** Plays a pre-recorded clip of the same voice the app uses (loaded on tap only). */
-export function PlayClip({ src, label, large = false }: { src: string; label: string; large?: boolean }) {
+export function PlayClip({
+  src,
+  label,
+  large = false,
+  className,
+}: {
+  src: string;
+  label: string;
+  large?: boolean;
+  /** Replaces the built-in look (pages with their own palette). */
+  className?: string;
+}) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -28,9 +39,10 @@ export function PlayClip({ src, label, large = false }: { src: string; label: st
     <button
       aria-label={label}
       className={
-        large
+        className ??
+        (large
           ? "inline-grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition hover:bg-accent-strong active:scale-95"
-          : "inline-grid size-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-3 hover:text-accent"
+          : "inline-grid size-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-3 hover:text-accent")
       }
       onClick={toggle}
       title={label}
