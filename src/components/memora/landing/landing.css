@@ -66,3 +66,93 @@
     animation: none;
   }
 }
+
+/*
+ * Sticky header: solid by default; where the browser ties animation to scroll
+ * (Chrome), it starts transparent over the hero and turns solid within the
+ * first 64 px. Static under reduced motion.
+ */
+.landing-header {
+  background-color: color-mix(in srgb, var(--ink) 86%, transparent);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/*
+ * The word's path: a rail through six tone-coloured nodes. Static it is fully
+ * drawn; with scroll-driven animation the rail fills and each step lights up
+ * as it comes into view.
+ */
+.word-path::before,
+.word-path::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 2px;
+}
+.word-path::before {
+  background: var(--line);
+}
+.word-path::after {
+  background: linear-gradient(
+    to bottom,
+    var(--color-tone-recognize),
+    var(--color-tone-recall) 30%,
+    var(--color-tone-recall) 45%,
+    var(--color-tone-listen) 65%,
+    var(--color-tone-speak) 85%
+  );
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .landing-header {
+      animation: header-solid linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 64px;
+    }
+    .word-path::after {
+      animation: path-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 60%;
+    }
+    .word-path-step {
+      animation: step-light linear both;
+      animation-timeline: view();
+      animation-range: entry 50% cover 40%;
+    }
+  }
+}
+
+@keyframes header-solid {
+  from {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes path-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes step-light {
+  from {
+    opacity: 0.3;
+    transform: translateY(10px);
+  }
+}
+@media (min-width: 768px) {
+  .word-path::before,
+  .word-path::after {
+    left: 23px;
+    top: 24px;
+    bottom: 24px;
+  }
+}

@@ -109,7 +109,7 @@ export function Deck() {
                   : { transform: `translateY(${-18 * depth}px) scale(${1 - 0.05 * depth}) rotate(${depth === 1 ? 3 : -3}deg)` }
               }
             >
-              <p className="font-[family-name:var(--font-display)] text-sm font-semibold">{item.name}</p>
+              <p className="font-display text-sm font-semibold">{item.name}</p>
               {isTop ? <CardBody chars={shownChars} name={item.name} phase={shownPhase} /> : null}
             </article>
           );
@@ -184,7 +184,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
         <div className="mt-auto">
           {done ? (
             <div>
-              <p className="deck-rise font-[family-name:var(--font-display)] text-3xl font-semibold" lang="en">
+              <p className="deck-rise font-display text-3xl font-semibold" lang="en">
                 figure out
               </p>
               <Verdict name="Пропуск" />
@@ -222,7 +222,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
         <div className="mt-auto">
           {done ? (
             <div>
-              <p className="deck-rise font-[family-name:var(--font-display)] text-3xl font-semibold" lang="en">
+              <p className="deck-rise font-display text-3xl font-semibold" lang="en">
                 figure out
               </p>
               <Verdict name="На слух" />
@@ -241,7 +241,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
   if (name === "Впізнати") {
     return (
       <>
-        <p className="mt-6 font-[family-name:var(--font-display)] text-[34px] font-semibold leading-none md:text-4xl" lang="en">
+        <p className="mt-6 font-display text-[34px] font-semibold leading-none md:text-4xl" lang="en">
           breakthrough
         </p>
         <p className="mt-2 text-[15px] text-black/65">Що це українською?</p>
