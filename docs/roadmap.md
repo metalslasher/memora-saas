@@ -4,10 +4,8 @@
 (правила — у `CLAUDE.md`).
 
 ## Поточний стан
-- **Етап:** пачки 0–11 у main. **Пачка 12** (виправлення аудиту) — у гілці `batch-12-audit-fixes`, чекає рев'ю й merge;
-  міграції `due_quota_atomic_review` і `deep_frequency_list` уже застосовано (сумісні з main), **після merge —
-  застосувати `20261203110000_batch12_cleanup`** (видаляє старі перевантаження `get_practice_overview(text)` і
-  `get_reminder_candidates(timestamptz)`), потім `pnpm db-check` і `supabase gen types`.
+- **Етап:** пачки 0–12 у main (пачка 12 — виправлення аудиту — злита 2026-12-03; cleanup-міграцію
+  `20261203110000_batch12_cleanup` застосовано, `pnpm db-check` OK, типи оновлено).
   **Далі — `docs/backlog.md`:** пачка 13 (лендінг з нуля, чистка технічних написів, прибрати анімацію запуску PWA).
   Нових пачок без «ок» власника не починаємо; далі — розділ «Пізніше» в §5. Змінні Vercel для нагадувань
   (`NEXT_PUBLIC_VAPID_PUBLIC_KEY` — Config, `VAPID_PRIVATE_KEY`, `CRON_SECRET` — Secret) власник додав 2026-11-25.
