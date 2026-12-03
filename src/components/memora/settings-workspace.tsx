@@ -2,7 +2,7 @@
 
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Download, GraduationCap, KeyRound, LogOut, Share2, ShieldCheck, Smartphone, Trash2, Upload } from "lucide-react";
+import { Bell, Download, GraduationCap, KeyRound, LogOut, ShieldCheck, Smartphone, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -163,7 +163,7 @@ function LearningPanel({
 
   return (
     <ShellPanel className="p-4 md:p-6">
-      <SectionHeader icon={GraduationCap} title="Навчання" description="Рівень, цілі й час на день — з них програма підбирає нові слова." />
+      <SectionHeader icon={GraduationCap} title="Навчання" />
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 text-sm">
@@ -194,9 +194,7 @@ function LearningPanel({
           onChange={(value) => void choose(Number(value))}
         />
         <p className="mt-2 text-xs leading-5 text-faint">
-          Це приблизно {plural(newWordsPerDay(minutes, 0), ["нове слово", "нові слова", "нових слів"])} на день,
-          коли повторень небагато. Якщо
-          повторень назбиралося, нових буде менше — Memora рахує це сама.
+          Це ≈ {plural(newWordsPerDay(minutes, 0), ["нове слово", "нові слова", "нових слів"])} на день плюс повторення.
         </p>
       </div>
 
@@ -235,8 +233,7 @@ function SpeakingSwitch({ initial, onError }: { initial: boolean; onError: (mess
       <div className="min-w-0">
         <FieldLabel>Говоріння</FieldLabel>
         <p className="mt-1 text-xs leading-5 text-faint">
-          Вправа «Скажи вголос»: говориш речення в мікрофон, AI перевіряє. Вимкни, якщо зазвичай займаєшся там, де
-          говорити незручно.
+          Вправа «Скажи вголос» з мікрофоном.
         </p>
       </div>
       <button
@@ -347,7 +344,7 @@ function RemindersPanel({ initial }: { initial: { enabled: boolean; start: numbe
             description={
               support === "unsupported"
                 ? "Цей браузер не вміє надсилати сповіщення. На Android відкрий Memora в Chrome і додай її на головний екран."
-                : "Одне сповіщення на день у вибраний час — лише якщо ціль дня ще не виконано."
+                : "Раз на день, якщо ціль ще не виконано."
             }
           />
         </div>
@@ -429,7 +426,7 @@ function AppPanel() {
         title="Memora на телефоні"
         description={
           state === "available"
-            ? "Встанови як застосунок: окрема іконка, без рядка браузера, і пункт Memora в меню «Поділитися»."
+            ? "Окрема іконка, без рядка браузера, і Memora в меню «Поділитися»."
             : "У Chrome на Android: меню ⋮ → «Додати на головний екран». Після цього Memora з’явиться в меню «Поділитися»."
         }
       />
@@ -438,10 +435,6 @@ function AppPanel() {
           Встановити Memora
         </Button>
       ) : null}
-      <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted">
-        <Share2 className="mt-0.5 size-3.5 shrink-0" />
-        Поділися словом — відкриється «Додати слово»; абзацом — «З тексту».
-      </p>
     </ShellPanel>
   );
 }
@@ -588,7 +581,7 @@ function DataPanel({ counts }: { counts: { words: number; reviews: number } }) {
 
   return (
     <ShellPanel className="p-4 md:p-6">
-      <SectionHeader icon={Download} title="Дані" description="Збережи копію слів або віднови їх із файлу." />
+      <SectionHeader icon={Download} title="Дані" />
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {exports.map((item) => (

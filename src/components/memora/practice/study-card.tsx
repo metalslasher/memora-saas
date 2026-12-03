@@ -438,9 +438,6 @@ function LeechPanel({ onFix, onPause }: { onFix: (focus: "translation" | "exampl
         <AlertTriangle className="size-4" />
         Це слово постійно вислизає
       </p>
-      <p className="mt-1 text-xs leading-5 text-text-2">
-        Часто допомагає інший переклад або власний приклад — з життя, а не з підручника.
-      </p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         <Button size="sm" onClick={() => onFix("translation")}>
           Змінити переклад
