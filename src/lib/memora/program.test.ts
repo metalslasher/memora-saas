@@ -47,10 +47,13 @@ describe("starting position", () => {
     expect(startingPosition(0)).toEqual({ knownRank: 0, programRank: 100 });
   });
   it("floors per list", () => {
-    expect(listFloor("ngsl", 1500)).toBe(1500);
-    expect(listFloor("ngsl", 10)).toBe(100);
-    expect(listFloor("ngsl_spoken", 1500)).toBe(100);
-    expect(listFloor("theme_work", 1500)).toBe(1);
+    const at = (programRank: number, knownRank = 0) => ({ programRank, knownRank });
+    expect(listFloor("ngsl", at(1500))).toBe(1500);
+    expect(listFloor("ngsl", at(10))).toBe(100);
+    expect(listFloor("ngsl_spoken", at(1500))).toBe(100);
+    expect(listFloor("theme_work", at(1500))).toBe(1);
+    expect(listFloor("frequency", at(2000, 4000))).toBe(4001);
+    expect(listFloor("frequency", at(100, 0))).toBe(100);
   });
 });
 
@@ -70,8 +73,8 @@ describe("goals", () => {
     expect(cleanGoals("work")).toEqual([]);
   });
   it("reads the core and each goal's lists once", () => {
-    expect(feedLists(["general"])).toEqual(["ngsl"]);
-    expect(feedLists(["work", "talk"])).toEqual(["ngsl", "theme_work", "bsl", "theme_talk", "ngsl_spoken"]);
+    expect(feedLists(["general"])).toEqual(["ngsl", "frequency"]);
+    expect(feedLists(["work", "talk"])).toEqual(["ngsl", "frequency", "theme_work", "bsl", "theme_talk", "ngsl_spoken"]);
   });
 });
 
@@ -122,6 +125,30 @@ describe("planFeed", () => {
     });
     expect(plan.filter((word) => word.candidate.lemma === "meeting")).toHaveLength(1);
     expect(plan).toHaveLength(3);
+  });
+
+  it("gives an advanced learner every other core word from the deep list, new to them", () => {
+    const deep = list("frequency", 10, 4001).map((item) => ({ ...item, frequencyRank: item.listRank }));
+    const plan = planFeed({
+      need: 4,
+      goals: ["general"],
+      candidates: { ngsl: list("ngsl", 10, 2000), frequency: deep },
+      knownRank: 4000,
+      test: noTest,
+    });
+    expect(plan.map((word) => word.candidate.list)).toEqual(["ngsl", "frequency", "ngsl", "frequency"]);
+    expect(plan.filter((word) => word.candidate.list === "frequency").every((word) => !word.assumedKnown)).toBe(true);
+  });
+
+  it("reaches the deep list only after NGSL for a beginner", () => {
+    const plan = planFeed({
+      need: 3,
+      goals: ["general"],
+      candidates: { ngsl: list("ngsl", 2, 2700), frequency: list("frequency", 5, 3000) },
+      knownRank: 500,
+      test: noTest,
+    });
+    expect(plan.map((word) => word.candidate.list)).toEqual(["ngsl", "ngsl", "frequency"]);
   });
 
   it("returns nothing when nothing is needed", () => {

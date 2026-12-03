@@ -19,8 +19,14 @@ import type { PracticeSummary, ReviewRating } from "./types";
  *   "Ще 5 нових"; own words and words from text count first, the program only
  *   fills the rest (they also come first in the queue — SQL orders them);
  * - a third of the program words come from the goals' lists (themes, BSL,
- *   NGSL-Spoken, round-robin), the rest from NGSL by rank; when one side runs
- *   out, the other fills in;
+ *   NGSL-Spoken, round-robin), the rest from the core by rank; when one side
+ *   runs out, the other fills in;
+ * - the core is NGSL (≈ 2,800 most useful words) plus the deep list: general
+ *   frequency ranks beyond NGSL (NGSL with SFI, up to 12k; NAWL included).
+ *   A learner whose passive vocabulary is DEEP_START or more gets every other
+ *   core word from the deep list, starting at knownRank — words new to them,
+ *   while NGSL keeps training the known ones actively (recall). Others reach
+ *   the deep list once NGSL runs out. The 50/50 split is an experiment;
  * - words already in the library are never offered (SQL);
  * - assumed known: confirmed by the test, or (not failed in the test and)
  *   frequency rank ≤ knownRank. Themed phrases always start as new.
@@ -36,7 +42,15 @@ export const goalLabels: Record<Goal, string> = {
   talk: "Розмовна",
 };
 
-export const PROGRAM_LISTS = ["ngsl", "ngsl_spoken", "bsl", "theme_work", "theme_travel", "theme_talk"] as const;
+export const PROGRAM_LISTS = [
+  "ngsl",
+  "frequency",
+  "ngsl_spoken",
+  "bsl",
+  "theme_work",
+  "theme_travel",
+  "theme_talk",
+] as const;
 export type ProgramList = (typeof PROGRAM_LISTS)[number];
 
 export const goalLists: Record<Goal, ProgramList[]> = {
@@ -47,6 +61,10 @@ export const goalLists: Record<Goal, ProgramList[]> = {
 };
 
 export const CORE_LIST: ProgramList = "ngsl";
+/** General frequency beyond NGSL: list rank = frequency rank. */
+export const DEEP_LIST: ProgramList = "frequency";
+/** Passive vocabulary from which the feed mixes in deep words (NGSL is mostly known by then). */
+export const DEEP_START = 3000;
 /** NGSL ranks below this are grammar words (the, be, of …) — not fed. */
 export const CORE_FLOOR = 100;
 /** Highest NGSL start: the list has 2,809 words, keep ~500 to feed. */
@@ -61,8 +79,10 @@ export function cleanGoals(values: unknown): Goal[] {
 }
 
 /** Minimum rank per list: the core starts at the learner's position. */
-export function listFloor(list: ProgramList, programRank: number) {
-  if (list === CORE_LIST) return Math.max(CORE_FLOOR, programRank);
+export function listFloor(list: ProgramList, position: { programRank: number; knownRank: number }) {
+  if (list === CORE_LIST) return Math.max(CORE_FLOOR, position.programRank);
+  // Just beyond the passive vocabulary: words the learner does not know yet.
+  if (list === DEEP_LIST) return Math.max(CORE_FLOOR, position.knownRank + 1);
   if (list === "ngsl_spoken") return CORE_FLOOR;
   return 1;
 }
@@ -99,9 +119,9 @@ export function isAssumedKnown(
   return candidate.frequencyRank !== null && candidate.frequencyRank <= knownRank;
 }
 
-/** Lists the feed reads for these goals: the core plus each goal's lists. */
+/** Lists the feed reads for these goals: the core (NGSL + deep) plus each goal's lists. */
 export function feedLists(goals: Goal[]): ProgramList[] {
-  return [CORE_LIST, ...new Set(goals.flatMap((goal) => goalLists[goal]))];
+  return [CORE_LIST, DEEP_LIST, ...new Set(goals.flatMap((goal) => goalLists[goal]))];
 }
 
 export function planFeed(input: {
@@ -115,7 +135,7 @@ export function planFeed(input: {
   const { need, goals, candidates, knownRank, test } = input;
   if (need <= 0) return [];
 
-  const themed = feedLists(goals).filter((list) => list !== CORE_LIST);
+  const themed = feedLists(goals).filter((list) => list !== CORE_LIST && list !== DEEP_LIST);
   const cursors = new Map<ProgramList, number>();
   const taken = new Set<string>();
   const picked: Candidate[] = [];
@@ -149,8 +169,11 @@ export function planFeed(input: {
 
   const themedSlots = themed.length === 0 ? 0 : Math.max(1, Math.round(need * THEME_SHARE));
   roundRobin(Math.min(themedSlots, need));
-  while (picked.length < need && takeFrom(CORE_LIST)) {
-    // core fills the rest
+  // The core fills the rest: NGSL, alternating with deep words for an advanced learner.
+  const mixDeep = knownRank >= DEEP_START;
+  for (let turn = 0; picked.length < need; turn += 1) {
+    const order = mixDeep && turn % 2 === 1 ? [DEEP_LIST, CORE_LIST] : [CORE_LIST, DEEP_LIST];
+    if (!order.some((list) => takeFrom(list))) break;
   }
   if (picked.length < need) roundRobin(need - picked.length);
 

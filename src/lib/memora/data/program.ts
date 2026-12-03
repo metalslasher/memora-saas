@@ -32,11 +32,16 @@ function isOnboarded(profile: Profile): profile is Profile & { programRank: numb
   return profile.onboardedAt !== null && profile.programRank !== null && profile.knownRank !== null;
 }
 
-async function loadCandidates(db: Db, lists: ProgramList[], programRank: number, limit: number) {
+async function loadCandidates(
+  db: Db,
+  lists: ProgramList[],
+  position: { programRank: number; knownRank: number },
+  limit: number,
+) {
   const entries = await Promise.all(
     lists.map(async (list) => {
       const rows = must(
-        await db.rpc("get_program_candidates", { p_list: list, p_min_rank: listFloor(list, programRank), p_limit: limit }),
+        await db.rpc("get_program_candidates", { p_list: list, p_min_rank: listFloor(list, position), p_limit: limit }),
       );
       const candidates: ProgramCandidate[] = rows.map((row) => ({
         lexiconId: row.lexicon_id,
@@ -146,7 +151,7 @@ export async function runDailyFeed(db: Db, current: Profile, summary: PracticeSu
   const goals = cleanGoals(profile.goals);
   const test = readTestResult(profile.levelEstimate);
   const testSets = { known: new Set(test?.known ?? []), unknown: new Set(test?.unknown ?? []) };
-  const candidates = await loadCandidates(db, feedLists(goals), profile.programRank, need + tomorrow + CANDIDATE_SLACK);
+  const candidates = await loadCandidates(db, feedLists(goals), profile, need + tomorrow + CANDIDATE_SLACK);
 
   const plan = (count: number, exclude: Set<string>) =>
     planFeed({

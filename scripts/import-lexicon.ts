@@ -13,13 +13,16 @@ const admin = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, proc
 
 const dir = "data/lexicon";
 // Primary list of a lemma (lexicon.source_list): the first list it appears in.
-const sources: Array<{ list: ProgramList; file: string; rankColumn: number | null }> = [
+type Source = { list: ProgramList; file: string; rankColumn: number | null; keep?: (columns: string[]) => boolean };
+const sources: Source[] = [
   { list: "ngsl", file: "NGSL_12_stats.csv", rankColumn: 1 },
   { list: "ngsl_spoken", file: "NGSL-Spoken_12_stats.csv", rankColumn: 1 },
   { list: "bsl", file: "BSL_120_stats.csv", rankColumn: 1 },
   { list: "theme_work", file: "themes_work.csv", rankColumn: null },
   { list: "theme_travel", file: "themes_travel.csv", rankColumn: null },
   { list: "theme_talk", file: "themes_talk.csv", rankColumn: null },
+  // Deep core: general frequency beyond NGSL (NAWL and unlisted words; "Sup" = numbers, names).
+  { list: "frequency", file: "frequency_12k.csv", rankColumn: 1, keep: (columns) => columns[2] === "" || columns[2] === "NAWL" },
 ];
 
 // Not words to learn: prefixes split off by the corpus tokenizer and a transcript artifact.
@@ -46,6 +49,7 @@ async function main() {
   for (const source of sources) {
     const entries = new Map<string, number>();
     rows(source.file).forEach((line, index) => {
+      if (source.keep && !source.keep(line.split(","))) return;
       // Themed phrases may contain commas ("check, please"): the whole line is the text.
       const text = source.rankColumn === null ? line : line.split(",")[0];
       const lemma = lemmaKey(text);
@@ -81,8 +85,19 @@ async function main() {
       const { error } = await admin.from("lexicon_lists").upsert(chunk, { onConflict: "list,lexicon_id" });
       if (error) throw error;
     }
-    const { data: existing, error } = await admin.from("lexicon_lists").select("lexicon_id").eq("list", list).limit(10000);
-    if (error) throw error;
+    // The API returns at most 1,000 rows per request: read the list page by page.
+    const existing: Array<{ lexicon_id: string }> = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await admin
+        .from("lexicon_lists")
+        .select("lexicon_id")
+        .eq("list", list)
+        .order("lexicon_id")
+        .range(from, from + 999);
+      if (error) throw error;
+      existing.push(...data);
+      if (data.length < 1000) break;
+    }
     const keep = new Set(wanted.map((row) => row.lexicon_id));
     const stale = existing.map((row) => row.lexicon_id).filter((id) => !keep.has(id));
     for (const chunk of chunks(stale, 200)) {
