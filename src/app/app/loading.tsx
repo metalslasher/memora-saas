@@ -1,6 +1,6 @@
 import { LogoMark } from "@/components/memora/brand";
 
-/** In-app page change: nothing for quick loads, then a softly breathing mark. */
+/** In-app page change: nothing for quick loads, then a still mark (no motion). */
 export default function Loading() {
   return (
     <div

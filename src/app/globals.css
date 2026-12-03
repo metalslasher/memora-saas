@@ -340,47 +340,24 @@ input[type="number"] {
   animation: reveal-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 120ms) both;
 }
 
-/* PWA launch: a copy of Android's splash (manifest icon, 128 px, centred). */
-@keyframes breathe {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0.6;
-    transform: scale(0.93);
-  }
-}
-
-@keyframes page-loading-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
+/*
+ * PWA launch: a still copy of Android's splash (manifest icon, 128 px, centred,
+ * same background). Shown only while the page's loading screen is its sibling
+ * (no :has(), it slowed hydration on a throttled phone) and gone the moment the
+ * page streams in. No motion of its own.
+ */
 .launch-splash {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
+  display: none;
   place-items: center;
   background: var(--ink);
-  opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 280ms ease-out,
-    visibility 0s linear 280ms;
 }
 
-.launch-splash-lift {
-  transform: scale(1.12);
-  transition: transform 280ms cubic-bezier(0.4, 0, 1, 1);
+[data-page-loading] ~ .launch-splash {
+  display: grid;
 }
 
 .launch-splash-icon {
@@ -390,7 +367,6 @@ input[type="number"] {
   height: 128px;
   border-radius: 28px;
   background: linear-gradient(135deg, #6cf0d6 0%, #9b8cff 100%);
-  animation: breathe 1.4s ease-in-out 600ms infinite alternate;
 }
 
 .launch-splash-icon svg {
@@ -398,25 +374,15 @@ input[type="number"] {
   height: 84px;
 }
 
-/*
- * Shown only while the page's loading screen is its sibling (no :has(), it slowed
- * hydration on a throttled phone); when the page streams in it dissolves forward.
- */
-[data-page-loading] ~ .launch-splash {
-  opacity: 1;
-  visibility: visible;
-  transition: none;
+/* In-app page change: nothing for quick loads, then a still mark. */
+@keyframes page-loading-show {
+  from {
+    visibility: hidden;
+  }
 }
 
-[data-page-loading] ~ .launch-splash .launch-splash-lift {
-  transform: none;
-}
-
-/* In-app page change: nothing for quick loads, then a softly breathing mark. */
 .page-loading-mark {
-  animation:
-    page-loading-in 300ms ease-out 250ms both,
-    breathe 1.4s ease-in-out 550ms infinite alternate;
+  animation: page-loading-show 1ms linear 300ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -440,9 +406,7 @@ input[type="number"] {
     animation: fade-in 150ms ease-out both !important;
   }
 
-  .reveal-line,
-  .launch-splash-icon,
-  .page-loading-mark {
+  .reveal-line {
     animation: none !important;
   }
 }
