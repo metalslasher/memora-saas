@@ -188,11 +188,7 @@ function Intro({ isRetake, onStart, onSkip }: { isRetake: boolean; onStart: () =
       <ul className="mt-3 space-y-1.5 text-sm leading-6 text-text-2">
         <li>• Бачиш англійське слово — відповідаєш, чи знаєш його. Близько 5 хвилин.</li>
         <li>• Деякі слова вигадані: якщо не впевнений — тисни «Не знаю».</li>
-        <li>• Наприкінці кілька слів перепитаємо: обрати переклад.</li>
       </ul>
-      <p className="mt-3 text-sm leading-6 text-muted">
-        За результатом Memora підбере слова твого рівня, а знайомі одразу поведе в активні вправи.
-      </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Button variant="primary" size="lg" onClick={onStart}>
           Почати тест
@@ -318,8 +314,7 @@ function Result({ result, onNext }: { result: TestResult; onNext: () => void }) 
         </div>
       </div>
       <p className="mt-3 text-sm leading-6 text-text-2">
-        Стовпчики — яку частку слів кожної тисячі (від найчастотніших) ти впізнаєш. Слова, які вже впізнаєш,
-        підуть одразу у вправи «згадай англійською». Програма підлаштується за першими тижнями практики.
+        Стовпчики — яка частка кожної тисячі найчастотніших слів тобі знайома.
       </p>
       <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" onClick={onNext}>
         Далі
@@ -332,7 +327,7 @@ function Goals({ goals, onChange, onNext }: { goals: Goal[]; onChange: (goals: G
   return (
     <ShellPanel className="p-5 md:p-6">
       <h1 className="text-xl font-semibold tracking-tight">Для чого тобі англійська?</h1>
-      <p className="mt-1 text-sm text-muted">Можна кілька. Змінити можна будь-коли в профілі.</p>
+      <p className="mt-1 text-sm text-muted">Можна кілька.</p>
       <GoalPicker className="mt-4" goals={goals} onChange={onChange} />
       <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" disabled={goals.length === 0} onClick={onNext}>
         Далі
@@ -408,7 +403,6 @@ function Minutes({
       />
       <p className="mt-2 text-sm leading-6 text-muted">
         Це ≈ {plural(newWordsPerDay(minutes, 0), ["нове слово", "нові слова", "нових слів"])} на день плюс повторення.
-        Свої слова й слова з текстів ідуть першими, програма доповнює решту.
       </p>
       <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" isLoading={isSaving} onClick={onStart}>
         {isSaving ? "Готуємо слова…" : "Почати"}

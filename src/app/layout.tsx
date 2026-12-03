@@ -21,15 +21,15 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : "http://localhost:3000";
 
 const description =
-  "Тренажер англійських слів для україномовних: спершу згадуєш сам, потім бачиш відповідь, а повтори приходять саме тоді, коли слово починає забуватися. 10–15 хвилин на день.";
+  "Тренажер англійських слів для україномовних: спершу згадуєш сам, а повтор приходить саме тоді, коли слово починає забуватися. Десять хвилин на день.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Memora — англійські слова, які ти згадаєш",
+  title: "Memora — англійські слова, які ти скажеш",
   description,
   applicationName: "Memora",
   openGraph: {
-    title: "Memora — англійські слова, які ти згадаєш, а не лише впізнаєш",
+    title: "Memora — англійські слова, які ти скажеш, а не лише впізнаєш",
     description,
     type: "website",
     locale: "uk_UA",

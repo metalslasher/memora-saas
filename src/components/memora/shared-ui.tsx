@@ -220,7 +220,7 @@ export function EmptyState({
   title,
 }: {
   action?: React.ReactNode;
-  description: string;
+  description?: string;
   icon: IconType;
   title: string;
 }) {
@@ -230,7 +230,7 @@ export function EmptyState({
         <Icon className="size-6" />
       </div>
       <h2 className="mt-4 text-lg font-semibold">{title}</h2>
-      <p className="mt-1.5 text-sm leading-6 text-muted">{description}</p>
+      {description ? <p className="mt-1.5 text-sm leading-6 text-muted">{description}</p> : null}
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );

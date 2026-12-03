@@ -220,7 +220,7 @@ function WeakCardsPanel({ weakCards }: { weakCards: WeakCard[] }) {
       <SectionHeader
         icon={AlertCircle}
         title="Слабкі місця"
-        description="Що забувається найчастіше. Часто допомагає кращий приклад."
+        description="Що забувається найчастіше"
       />
       <div className="scrollbar-soft mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
         {weakCards.length === 0 ? (
@@ -261,7 +261,7 @@ function RecentReviewsPanel({ reviews }: { reviews: RecentReview[] }) {
       <SectionHeader icon={Activity} title="Останні відповіді" />
       <div className="scrollbar-soft mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
         {reviews.length === 0 ? (
-          <p className="text-sm text-muted">Пройди першу практику — відповіді з’являться тут.</p>
+          <p className="text-sm text-muted">Відповідей поки немає.</p>
         ) : (
           <ul className="divide-y divide-line">
             {reviews.map((review) => (

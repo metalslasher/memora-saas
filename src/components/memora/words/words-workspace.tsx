@@ -147,7 +147,6 @@ export function WordsWorkspace({
           <EmptyState
             icon={FileText}
             title="Слів поки немає"
-            description="Додай перше слово чи фразу — Memora зробить дві картки: з англійської й на англійську."
             action={
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button icon={Plus} variant="primary" onClick={() => setPanel("add")}>
@@ -162,7 +161,7 @@ export function WordsWorkspace({
         </div>
       ) : visibleWords.length === 0 ? (
         <div className="rounded-3xl border border-line px-6 py-12">
-          <EmptyState icon={Search} title="Нічого не знайдено" description="Спробуй інший запит або зміни фільтр." />
+          <EmptyState icon={Search} title="Нічого не знайдено" />
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-2">
@@ -177,7 +176,6 @@ export function WordsWorkspace({
         <Dialog label="Додати слово" size="lg" onClose={() => setPanel(null)}>
           <DialogHeader
             title="Додати слово"
-            subtitle="Картки створяться автоматично й одразу потраплять у практику."
             onClose={() => setPanel(null)}
           />
           <div className="overflow-y-auto">
@@ -195,7 +193,6 @@ export function WordsWorkspace({
         <Dialog label="Слова з тексту" size="lg" onClose={() => setPanel(null)}>
           <DialogHeader
             title="Слова з тексту"
-            subtitle="Встав текст і тапни незнайомі слова — AI заповнить картки."
             onClose={() => setPanel(null)}
           />
           <FromTextPanel
@@ -212,7 +209,6 @@ export function WordsWorkspace({
         <Dialog label="Імпорт з CSV" size="lg" onClose={() => setPanel(null)}>
           <DialogHeader
             title="Імпорт з CSV"
-            subtitle="Додай цілий список за раз — з Google Таблиць чи Excel."
             onClose={() => setPanel(null)}
           />
           <div className="overflow-y-auto">

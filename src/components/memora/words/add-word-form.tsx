@@ -203,7 +203,6 @@ export function AddWordForm({
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-text-2 [&::-webkit-details-marker]:hidden">
             <Sparkles className="size-4 text-accent" />
             Вправи для слова: {previews.length}
-            <span className="font-normal text-faint">· відкриваються поступово</span>
             <ChevronDown className="ml-auto size-4 text-faint transition group-open:rotate-180" />
           </summary>
           <div className="space-y-2 px-4 pb-4">
@@ -236,7 +235,7 @@ export function AddWordForm({
         <div className="animate-rise rounded-2xl border border-accent/20 bg-accent-soft/60 p-3">
           <p className="flex items-center gap-2 text-sm font-medium text-accent">
             <Check className="size-4" />
-            Додано. Можна вводити наступне.
+            Додано.
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {added.map((lemma, index) => (

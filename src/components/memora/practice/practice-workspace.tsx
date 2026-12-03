@@ -250,13 +250,11 @@ function SessionComplete({ practice }: { practice: PracticeSession }) {
         <h2 className="mt-4 text-2xl font-semibold tracking-tight md:text-3xl">
           {practice.isTimeUp ? "Час сесії вийшов" : "Сесію завершено"}
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-          {leftInQueue > 0
-            ? `У черзі ще ${leftInQueue}. Можна продовжити або повернутися пізніше — нічого не згорить.`
-            : nextLabel
-              ? `Наступні картки чекатимуть ${nextLabel}. А пам’ять тим часом закріплює результат.`
-              : "Пам’ять тим часом закріплює результат."}
-        </p>
+        {leftInQueue > 0 || nextLabel ? (
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+            {leftInQueue > 0 ? `У черзі ще ${leftInQueue}.` : `Наступні картки — ${nextLabel}.`}
+          </p>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-3 border-y border-line">
@@ -338,9 +336,6 @@ function NothingDue({ practice }: { practice: PracticeSession }) {
           <Target className="size-7" />
         </div>
         <h2 className="mt-5 text-xl font-semibold">Почни з першого слова</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-          Додай слово чи фразу — Memora сама вирішить, коли і як його тренувати.
-        </p>
         <div className="mt-6 flex justify-center">
           <Link className={buttonClass("primary", "md")} href="/app/words">
             <Plus className="size-4" />
@@ -361,8 +356,8 @@ function NothingDue({ practice }: { practice: PracticeSession }) {
       <h2 className="mt-5 text-xl font-semibold">Усе повторено</h2>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
         {nextLabel
-          ? `Наступне повторення — ${nextLabel}. Повертайся, коли настане час.`
-          : "Нових повторень поки немає. Додай слова, щоб продовжити."}
+          ? `Наступне повторення — ${nextLabel}.`
+          : "Нових повторень поки немає."}
       </p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         {practice.heldBackNew > 0 ? (

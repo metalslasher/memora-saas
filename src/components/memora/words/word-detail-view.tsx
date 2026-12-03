@@ -165,8 +165,7 @@ function LockedExercises({ speakingEnabled, word }: { speakingEnabled: boolean; 
   if (locked.length === 0) return null;
   return (
     <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-3 text-xs leading-5 text-muted">
-      Згодом відкриються: {locked.map((kind) => cardKindLabels[kind]).join(", ")}. Нові вправи з’являються, коли
-      попередню вже добре знаєш.
+      Згодом відкриються: {locked.map((kind) => cardKindLabels[kind]).join(", ")}.
     </p>
   );
 }
@@ -237,7 +236,6 @@ function WordEditForm({
       <Button disabled={!canSave || !hasChanges || isBusy} icon={Save} type="submit" variant="primary">
         Зберегти зміни
       </Button>
-      {hasChanges ? <p className="text-xs text-faint">Вправи оновляться, прогрес повторень збережеться.</p> : null}
     </form>
   );
 }

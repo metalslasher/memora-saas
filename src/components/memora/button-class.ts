@@ -1,6 +1,6 @@
 // Plain module (no "use client"): server components style links as buttons too.
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "soft";
-export type ButtonSize = "sm" | "md" | "lg" | "icon";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "soft" | "bare";
+export type ButtonSize = "sm" | "md" | "lg" | "icon" | "bare";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
@@ -11,6 +11,8 @@ const buttonVariants: Record<ButtonVariant, string> = {
   danger:
     "border border-danger/30 bg-danger-soft text-[#ffb4aa] hover:border-danger/70 hover:text-white disabled:opacity-50",
   soft: "bg-accent-soft text-accent hover:bg-accent/20 disabled:opacity-50",
+  // Colours come from the caller (pages with their own palette).
+  bare: "disabled:opacity-50",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -18,6 +20,8 @@ const buttonSizes: Record<ButtonSize, string> = {
   md: "h-11 gap-2 rounded-xl px-4 text-sm",
   lg: "h-12 gap-2 rounded-xl px-5 text-[15px]",
   icon: "size-10 rounded-xl",
+  // Height, padding and radius come from the caller.
+  bare: "gap-2",
 };
 
 export function buttonClass(

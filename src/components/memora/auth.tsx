@@ -17,15 +17,14 @@ import { validatePassword } from "@/lib/memora/password-policy";
 
 type AuthMode = "sign-in" | "sign-up" | "reset";
 
-const copy: Record<AuthMode, { title: string; subtitle: string; submit: string }> = {
+const copy: Record<AuthMode, { title: string; subtitle?: string; submit: string }> = {
   "sign-in": {
     title: "З поверненням",
-    subtitle: "Увійди, щоб продовжити практику.",
     submit: "Увійти",
   },
   "sign-up": {
     title: "Створи акаунт",
-    subtitle: "Memora зараз у закритій беті. Створи акаунт — щойно тебе додадуть, увійдеш із цим email.",
+    subtitle: "Memora зараз у закритій беті: щойно тебе додадуть, увійдеш із цим email.",
     submit: "Створити акаунт",
   },
   reset: {
@@ -190,12 +189,6 @@ export function AuthModal({
         >
           {text.submit}
         </Button>
-
-        {mode === "sign-up" ? (
-          <p className="mt-4 text-center text-xs leading-5 text-faint">
-            Акаунт запрацює, коли твій email буде в списку бета-тестерів. Твої слова бачиш лише ти.
-          </p>
-        ) : null}
       </form>
     </Dialog>
   );
