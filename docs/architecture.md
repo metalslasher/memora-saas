@@ -34,25 +34,26 @@ project `whqfpktgwwctqhqvsoqm`. Preview і прод ділять одну БД.
 (лише production) і `useInstallPrompt` (подія `beforeinstallprompt`): кнопка «Встановити» у верхній панелі
 (зникає на 30 днів після «Ні») і блок «Memora на телефоні» в Профілі.
 Запуск PWA: `components/memora/launch-splash.tsx` стоїть в оболонці одразу після сторінки — копія сплешу Android
-(іконка маніфесту 128 px по центру). CSS (`globals.css`) показує її, лише поки сусід — `app/app/loading.tsx`
-(`data-page-loading`), і розчиняє, коли сторінка дострімилась; після цього компонент знімається. Анімації — класи в
+(іконка маніфесту 128 px по центру), нерухома. CSS (`globals.css`) показує її, лише поки сусід — `app/app/loading.tsx`
+(`data-page-loading`), і ховає миттєво, коли сторінка дострімилась; після цього компонент знімається. Власної анімації запуску немає. Анімації — класи в
 `globals.css` (лише transform/opacity): `animate-card|rise|fade|sheet|pop|reveal`, показ відповіді — `reveal-panel`,
 `reveal-line`, `reveal-flip`, `reveal-item` (затримка через `--d`), `reveal-pop`; `prefers-reduced-motion` — без руху.
 
 ## Лендінг
-Статична сторінка (`force-static`, рендер під час збірки), серверні компоненти в `components/memora/landing/`:
-- `landing.tsx` — усі секції; тексти описують лише те, що працює (звірено з `docs/product.md`).
-- `retention-chart.tsx` — схема «як працюють повтори»: справжній планувальник (`scheduler.ts`, FSRS-6) прогнаний на слові з
-  оцінками «Добре» під час збірки; ті самі інтервали в тексті кроку 3 (`reviewGaps`). Клієнтського JS немає.
-- Острівці (`"use client"`): `demo-card.tsx` — картка «речення з пропуском» на справжніх `findCloze`, `checkAnswer`, `autoGrade`;
-  `play-clip.tsx` — два кліпи голосом застосунку (`public/landing/*.mp3`, ті самі зразки gpt-4o-mini-tts / alloy з порівняння пачки 3,
-  вантажаться лише після натискання); `auth-island.tsx` — кнопки входу/реєстрації й діалог. Supabase-клієнт і `AuthModal` вантажаться
-  на вимогу (клік або посилання з листа з `?code=`); «чи залогінений» — за наявністю сесійної cookie `sb-…-auth-token`, без запиту.
+Статична сторінка (`force-static`, рендер під час збірки), компоненти в `components/memora/landing/`:
+- `landing.tsx` — усі секції (шапка, перший екран з колодою, шлях слова, три тези, заклик, футер); тексти описують лише те,
+  що працює (звірено з `docs/product.md`). Інтервали в тезі «Вчасно» — справжній планувальник (`scheduler.ts`, FSRS-6) на слові з
+  оцінками «Добре», рахуються під час збірки. Заголовки — Unbounded (`next/font` у `app/page.tsx`, змінна `--font-display`).
+- `deck.tsx` (острівець) — колода карток-вправ, що грає сама: друкує відповідь, «перевіряє», гортає; один таймер, пауза поза
+  екраном (IntersectionObserver) і у фоновій вкладці; з `prefers-reduced-motion` стоїть на готовій картці; крапки — кнопки.
+  Сценарій і вердикти — `deck-script.ts`, вердикти закріплені тестом на справжніх `checkAnswer`/`autoGrade`. Рух — `landing.css`.
+- `auth-island.tsx` — кнопки входу/реєстрації й діалог. Supabase-клієнт і `AuthModal` вантажаться на вимогу (клік або посилання
+  з листа з `?code=`); «чи залогінений» — за наявністю сесійної cookie `sb-…-auth-token`, без запиту.
 - Головна дія — «Хочу доступ» = створити акаунт (закрита бета: акаунт поза allowlist бачить `/beta`, після додавання email в
-  allowlist входить тим самим паролем); «Увійти» / «У мене є запрошення» — для запрошених.
-- `src/app/opengraph-image.tsx` — картинка для прев’ю посилань (1200×630, під час збірки; Geist із кирилицею тягнеться з Google
-  Fonts підмножиною, без мережі — системний шрифт). `metadataBase` — `VERCEL_PROJECT_PRODUCTION_URL`.
-- `components/memora/button-class.ts` — стилі кнопок без `"use client"`, щоб серверні компоненти могли ними користуватись.
+  allowlist входить тим самим паролем); «Увійти» — для запрошених.
+- `src/app/opengraph-image.tsx` — картинка для прев'ю посилань (1200×630, під час збірки) зі шрифтами з `assets/fonts`
+  (Unbounded, Geist; OFL) — без мережі. `metadataBase` — `VERCEL_PROJECT_PRODUCTION_URL`.
+- `components/memora/button-class.ts` — стилі кнопок без `"use client"`, щоб серверні компоненти могли ними користуватись; варіант і розмір `bare` — кольори й розміри задає виклик (лендінг).
 
 ## Доступ і безпека (три рівні)
 1. `src/proxy.ts` — оновлює сесійну cookie; гостей з `/app/*` веде на `/?next=<шлях>` (лендінг одразу

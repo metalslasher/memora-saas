@@ -468,7 +468,7 @@ async function assertWords(page) {
   await addDialog.getByLabel(/^Переклад/).fill("тестове слово");
   await addDialog.getByLabel(/^Приклад речення/).fill(`This is a ${lemma}.`);
   await addDialog.getByRole("button", { name: "Додати", exact: true }).click();
-  await expect(addDialog.getByText("Додано. Можна вводити наступне.")).toBeVisible({ timeout: 20000 });
+  await expect(addDialog.getByText("Додано.", { exact: true })).toBeVisible({ timeout: 20000 });
   await addDialog.getByLabel("Англійською").fill(lemma);
   await expect(addDialog.getByText("Це слово вже є:")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -524,7 +524,7 @@ async function assertAiWords(page) {
   await shotBoth(page, "add-word-ai");
   if ((await addDialog.getByText("Це слово вже є:").count()) === 0) {
     await addDialog.getByRole("button", { name: "Додати", exact: true }).click();
-    await expect(addDialog.getByText("Додано. Можна вводити наступне.")).toBeVisible({ timeout: 20000 });
+    await expect(addDialog.getByText("Додано.", { exact: true })).toBeVisible({ timeout: 20000 });
   }
   await page.keyboard.press("Escape");
 

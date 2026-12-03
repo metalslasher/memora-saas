@@ -54,7 +54,7 @@ export function Landing() {
         <section className="mx-auto max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
           <div className="flex flex-col items-start gap-6 rounded-[2rem] bg-accent p-7 text-ink md:flex-row md:items-center md:justify-between md:p-12">
             <h2 className={`${display} max-w-2xl text-balance text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[40px]`}>
-              Почни з тесту на 5 хвилин — далі слова приходять самі
+              Почни з тесту на 5&nbsp;хвилин&nbsp;— далі слова приходять самі
             </h2>
             <AuthButton className={`bg-ink text-white hover:bg-black ${pill}`} mode="sign-up" size="bare" variant="bare">
               Хочу доступ
@@ -125,7 +125,7 @@ function reviewGaps(count: number) {
 }
 
 function Facts() {
-  const gaps = reviewGaps(4);
+  const gaps = reviewGaps(3);
   return (
     <section className="mx-auto max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
       <ul className="grid gap-px overflow-hidden rounded-[2rem] bg-line md:grid-cols-3">
