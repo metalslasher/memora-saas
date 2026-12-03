@@ -33,21 +33,83 @@ export function dailyProductionQuota(dailyMinutes: number) {
 
 export type ProductionAllowance = Record<ProductionKind, number>;
 
-export const noProduction: ProductionAllowance = { sentence: 0, speaking: 0 };
+/**
+ * Hard ceiling per kind a day, also the per-user rate limit in the database
+ * (ai/budget.ts). The quota is the core of the queue; beyond it production
+ * comes only when the learner keeps going after reviews and new words are done.
+ */
+export const MAX_PRODUCTION_PER_DAY = 14;
+/** Extra writing/speaking per kind each time the learner asks for more. */
+export const EXTRA_PRODUCTION_STEP = 3;
+
+/** What the learner may do today: quota, use in the last 24 h, which kinds can run at all. */
+export type ProductionState = {
+  quota: number;
+  used: ProductionAllowance;
+  enabled: Record<ProductionKind, boolean>;
+};
+
+export const noProductionState: ProductionState = {
+  quota: 0,
+  used: { sentence: 0, speaking: 0 },
+  enabled: { sentence: false, speaking: false },
+};
 
 /**
- * Keeps at most `allowance[kind]` production cards of each kind (the server
- * returns due cards in due order, so the most overdue stay). The rest wait
- * for another day: the queue then shows the word's other exercises.
+ * Exercises of each kind still allowed: the daily quota (+ `extra` the learner
+ * asked for beyond it, never past MAX_PRODUCTION_PER_DAY) minus what was used.
+ * Counting the total for the day keeps a reload from granting the extra twice.
+ */
+export function productionLeft(state: ProductionState, extra = 0): ProductionAllowance {
+  const left = (kind: ProductionKind) =>
+    state.enabled[kind]
+      ? Math.max(0, Math.min(state.quota + Math.max(0, extra), MAX_PRODUCTION_PER_DAY) - state.used[kind])
+      : 0;
+  return { sentence: left("sentence"), speaking: left("speaking") };
+}
+
+function byDue(a: PracticeCard, b: PracticeCard) {
+  return Date.parse(a.schedule.due) - Date.parse(b.schedule.due) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/**
+ * Keeps at most `allowance[kind]` production cards of each kind, the most
+ * overdue first (due, then id — the order SQL `count_due_words` ranks them in,
+ * so the badge counts exactly what the queue serves). The rest wait for
+ * another day: the queue then shows the word's other exercises.
  */
 export function limitProductionCards(cards: PracticeCard[], allowance: ProductionAllowance) {
-  const left = { ...allowance };
-  return cards.filter((card) => {
-    if (!isProductionKind(card.kind)) return true;
-    if (left[card.kind] <= 0) return false;
-    left[card.kind] -= 1;
-    return true;
-  });
+  const kept = new Set<string>();
+  for (const kind of productionKinds) {
+    cards
+      .filter((card) => card.kind === kind)
+      .sort(byDue)
+      .slice(0, Math.max(0, allowance[kind]))
+      .forEach((card) => kept.add(card.id));
+  }
+  return cards.filter((card) => !isProductionKind(card.kind) || kept.has(card.id));
+}
+
+/**
+ * How many writing/speaking cards one more extra step would add to the
+ * session: held back by the quota, of words with nothing else to show today
+ * (a word with another card is buried once that card is rated).
+ */
+export function moreProductionCount(
+  cards: PracticeCard[],
+  state: ProductionState,
+  extra: number,
+): ProductionAllowance {
+  const current = limitProductionCards(cards, productionLeft(state, extra));
+  const currentIds = new Set(current.map((card) => card.id));
+  const busyWords = new Set(current.map((card) => card.userWordId));
+  const more = { sentence: 0, speaking: 0 };
+  for (const card of limitProductionCards(cards, productionLeft(state, extra + EXTRA_PRODUCTION_STEP))) {
+    if (isProductionKind(card.kind) && !currentIds.has(card.id) && !busyWords.has(card.userWordId)) {
+      more[card.kind] += 1;
+    }
+  }
+  return more;
 }
 
 /** Feedback on one sentence, as returned by the AI (ai/feedback.ts). */

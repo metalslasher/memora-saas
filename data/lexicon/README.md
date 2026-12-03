@@ -12,6 +12,10 @@ redistribution of that data and stays under CC BY-SA 4.0.
 | `BSL_120_stats.csv` | Business Service List 1.20 (1,700 lemmas) | Browne, C., Culligan, B. |
 | `frequency_12k.csv` | First 12,000 lemmas of "NGSL with SFI (31K)" by raw frequency rank (column `list`: NGSL / NAWL / Sup / empty) | Browne, C., Culligan, B., Phillips, J. |
 
+`frequency_12k.csv` gives every lemma its general frequency rank and is also the deep
+program list `frequency` (lemmas outside NGSL: NAWL and unlisted; "Sup" — numbers, names — left out),
+so learners with a large vocabulary get words new to them.
+
 Changes: `frequency_12k.csv` is an extract (lemma, raw frequency rank, list)
 of the 3.6 MB research spreadsheet; lemmas were lowercased and entries with
 digits or other symbols dropped. The other files are unchanged.

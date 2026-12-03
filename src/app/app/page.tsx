@@ -16,16 +16,17 @@ export default async function PracticePage() {
 
   if (profile.onboardedAt) {
     const added = await runDailyFeed(supabase, profile, summary);
-    if (added > 0) summary = await getPracticeSummary(supabase, profile.timezone);
+    if (added > 0) summary = await getPracticeSummary(supabase, profile);
   }
 
-  const { cards } = await getPracticeSession(supabase, profile, 0, Promise.resolve(summary));
+  const { cards, moreProduction } = await getPracticeSession(supabase, profile, { summary: Promise.resolve(summary) });
   const snapshot = crypto.randomUUID();
 
   return (
     <PracticeWorkspace
       key={snapshot}
       initialCards={cards}
+      initialMoreProduction={moreProduction}
       snapshot={snapshot}
       summary={summary}
       offerTest={!profile.onboardedAt}

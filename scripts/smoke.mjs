@@ -1,4 +1,6 @@
-// Playwright smoke test against a running Memora (pnpm dev or pnpm start).
+// Playwright smoke test against a running Memora. Serve the build with
+// `node node_modules/next/dist/bin/next start` (on Windows `pnpm start` under
+// Node 24 has crashed mid-run with 0xC0000409), or use `pnpm dev`.
 // Env: MEMORA_SMOKE_URL, MEMORA_SMOKE_EMAIL/PASSWORD, MEMORA_SMOKE_MUTATE=0
 // (read-only), MEMORA_SMOKE_BROWSER_PATH, MEMORA_SMOKE_HEADLESS=0,
 // MEMORA_SMOKE_SHOTS=<dir> (save 375/768/1440 screenshots of every screen),
@@ -277,6 +279,9 @@ async function assertPractice(page) {
     await page.waitForTimeout(300);
   }
   await page.setViewportSize(desktop);
+  // The first card was rated above; when its undo was skipped (the next card had
+  // no answer field, e.g. an own sentence) the walk never met it again.
+  seen.add(firstKind);
   if (shouldMutate) await assertGoalReached(page);
   const expected = [
     "recognition",
@@ -357,7 +362,8 @@ function readTestPool() {
 async function assertOnboarding(page) {
   const pool = readTestPool();
   const real = new Map(pool.bands.flatMap((band) => band.words.map((word) => [word.word, { ...word, band: band.band }])));
-  await expect(page.getByText("Тест на 5 хвилин")).toBeVisible();
+  // The offer comes with the practice page; a cold server may take a while.
+  await expect(page.getByText("Тест на 5 хвилин")).toBeVisible({ timeout: 15000 });
   await page.getByRole("link", { name: "Пройти", exact: true }).click();
   await expect(page).toHaveURL(`${baseUrl}/app/onboarding`);
   await heading(page, "Спершу визначимо твій рівень");

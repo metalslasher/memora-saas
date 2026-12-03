@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Clock3, Flame, Gauge, Plus, Snowflake, Sparkles, Target, Timer, Undo2, X } from "lucide-react";
+import { ArrowRight, Check, Clock3, Flame, Gauge, PenLine, Plus, Snowflake, Sparkles, Target, Timer, Undo2, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { goalPercent, goalProgressLabel } from "@/lib/memora/goal";
@@ -8,7 +8,7 @@ import { estimateMinutes, sessionOptions } from "@/lib/memora/pace";
 import { isProductionKind } from "@/lib/memora/production";
 import { isNewWordCard } from "@/lib/memora/queue";
 import { pluralizeDays } from "@/lib/memora/streak";
-import type { PracticeCard, PracticeSummary } from "@/lib/memora/types";
+import type { PracticeCard, PracticeLoad, PracticeSummary } from "@/lib/memora/types";
 import { useShell } from "../app-shell";
 import { Button, buttonClass, SegmentedControl } from "../shared-ui";
 import { useSpeechSupported } from "../speech";
@@ -20,11 +20,13 @@ import { usePracticeSession, type PracticeSession } from "./use-practice-session
 
 export function PracticeWorkspace({
   initialCards,
+  initialMoreProduction,
   snapshot,
   summary,
   offerTest = false,
 }: {
   initialCards: PracticeCard[];
+  initialMoreProduction: PracticeLoad["moreProduction"];
   snapshot: string;
   summary: PracticeSummary;
   /** Learner without onboarding (has own words): a soft offer to take the test. */
@@ -33,7 +35,7 @@ export function PracticeWorkspace({
   useFreshSnapshot(snapshot);
   const canPlayAudio = useSpeechSupported();
   const canRecord = useRecordingSupported();
-  const practice = usePracticeSession(initialCards, summary, { canPlayAudio, canRecord });
+  const practice = usePracticeSession(initialCards, summary, initialMoreProduction, { canPlayAudio, canRecord });
   const { activeCard, session } = practice;
 
   return (
@@ -135,6 +137,7 @@ function GoalLine() {
 
 function PracticeHeader({ practice }: { practice: PracticeSession }) {
   const fresh = practice.queue.filter(isNewWordCard).length;
+  const production = practice.queue.filter((card) => isProductionKind(card.kind)).length;
   const reviews = practice.queue.length - fresh;
   const parts: string[] = [];
   if (reviews > 0) parts.push(`${reviews} на повторення`);
@@ -151,7 +154,7 @@ function PracticeHeader({ practice }: { practice: PracticeSession }) {
               {parts.join(" · ")}
               <span className="whitespace-nowrap text-muted">
                 {" "}
-                <Clock3 className="inline size-3.5 align-[-2px]" /> ≈ {estimateMinutes(practice.queue.length)} хв
+                <Clock3 className="inline size-3.5 align-[-2px]" /> ≈ {estimateMinutes(reviews - production, fresh, production)} хв
               </span>
             </>
           ) : (
@@ -285,6 +288,7 @@ function SessionComplete({ practice }: { practice: PracticeSession }) {
               Ще {Math.min(5, practice.heldBackNew)} нових
             </Button>
           ) : null}
+          {leftInQueue === 0 ? <MoreProductionButton practice={practice} primary={practice.heldBackNew === 0} /> : null}
           <Link className={buttonClass("secondary", "md")} href="/app/words">
             <Plus className="size-4" />
             Додати слова
@@ -296,6 +300,24 @@ function SessionComplete({ practice }: { practice: PracticeSession }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Writing/speaking beyond the daily quota, offered only once the queue is
+ * done: production grows from free time, not instead of recall.
+ */
+function MoreProductionButton({ practice, primary }: { practice: PracticeSession; primary: boolean }) {
+  if (practice.moreProduction <= 0) return null;
+  return (
+    <Button
+      icon={PenLine}
+      isLoading={practice.isLoadingMore}
+      variant={primary ? "primary" : "secondary"}
+      onClick={practice.practiceMore}
+    >
+      Ще {plural(practice.moreProduction, ["речення", "речення", "речень"])}
+    </Button>
   );
 }
 
@@ -353,6 +375,7 @@ function NothingDue({ practice }: { practice: PracticeSession }) {
             Вивчити ще {Math.min(5, practice.heldBackNew)} нових
           </Button>
         ) : null}
+        <MoreProductionButton practice={practice} primary={practice.heldBackNew === 0} />
         <Link className={buttonClass("ghost", "md")} href="/app/words">
           <Plus className="size-4" />
           Додати слова

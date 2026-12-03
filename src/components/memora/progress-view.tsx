@@ -265,18 +265,21 @@ function RecentReviewsPanel({ reviews }: { reviews: RecentReview[] }) {
         ) : (
           <ul className="divide-y divide-line">
             {reviews.map((review) => (
-              <li key={review.id} className="flex items-center gap-3 py-2.5">
+              <li key={review.id} className="flex items-center gap-3 py-2">
                 <span
                   className={`size-2 shrink-0 rounded-full ${review.wasCorrect ? "bg-accent" : "bg-danger"}`}
                   title={ratingLabels[review.rating]}
                 />
-                <Link className="min-w-0 flex-1 truncate text-sm hover:text-accent" href={`/app/words/${review.userWordId}`} lang="en">
-                  {review.lemma}
-                  {review.kind ? <span className="text-faint"> · {cardKindLabels[review.kind]}</span> : null}
-                </Link>
-                <span className="shrink-0 text-xs text-faint">
-                  {ratingLabels[review.rating]} · {formatDate(review.reviewedAt)}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <Link className="block truncate text-sm hover:text-accent" href={`/app/words/${review.userWordId}`} lang="en">
+                    {review.lemma}
+                  </Link>
+                  <p className="truncate text-xs text-faint">
+                    {review.kind ? `${cardKindLabels[review.kind]} · ` : ""}
+                    {ratingLabels[review.rating]}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs text-faint">{formatDate(review.reviewedAt)}</span>
               </li>
             ))}
           </ul>

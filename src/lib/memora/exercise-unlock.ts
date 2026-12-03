@@ -14,7 +14,9 @@ import type { CardKind, ReviewRating, StoredSchedule, WordContent } from "./type
  *    Review with an interval of a week or more: the word is recalled reliably,
  *    so producing it is the next step (pushed output) and not a guess.
  * 5. `speaking` opens once `sentence` is passed in Review — writing first,
- *    then the harder real-time version. Both cost an AI call per review, so
+ *    then the harder real-time version — and only while "Говоріння" is on
+ *    (switching it on opens speaking for every word that already qualifies,
+ *    data/practice.ts `unlockSpeakingCards`). Both cost an AI call per review, so
  *    they come only for mature words; the 7-day threshold is a heuristic.
  *
  * Cards are created lazily (inserted into `cards` when unlocked), so a new
@@ -38,8 +40,9 @@ export function kindsToUnlock(input: {
   after: StoredSchedule;
   lemma: string;
   content: WordContent;
+  speakingEnabled: boolean;
 }): CardKind[] {
-  const { kind, rating, after, lemma, content } = input;
+  const { kind, rating, after, lemma, content, speakingEnabled } = input;
   if (rating === "again") return [];
 
   if (kind === "recognition") {
@@ -54,7 +57,7 @@ export function kindsToUnlock(input: {
     return kinds;
   }
 
-  if (kind === "sentence" && after.state === "Review") return ["speaking"];
+  if (kind === "sentence" && after.state === "Review" && speakingEnabled) return ["speaking"];
 
   return [];
 }

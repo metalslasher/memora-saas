@@ -16,15 +16,21 @@ describe("validation", () => {
   });
 
   it("validates review input", () => {
-    expect(validateReviewInput({ cardId: id, rating: "good", responseText: "  hi ", elapsedMs: 99_999_999 })).toEqual({
+    const key = "9b1d2c3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e";
+    expect(
+      validateReviewInput({ cardId: id, rating: "good", responseText: "  hi ", elapsedMs: 99_999_999, clientKey: key }),
+    ).toEqual({
       cardId: id,
       rating: "good",
       responseText: "hi",
       elapsedMs: 30 * 60_000,
       countedMs: 0,
+      clientKey: key,
     });
-    expect(() => validateReviewInput({ cardId: id, rating: "meh" as never, responseText: "", elapsedMs: 1 })).toThrow();
-    expect(() => validateReviewInput({ cardId: id, rating: "good", responseText: "", elapsedMs: -1 })).toThrow();
+    const valid = { cardId: id, rating: "good" as const, responseText: "", elapsedMs: 1, clientKey: key };
+    expect(() => validateReviewInput({ ...valid, rating: "meh" as never })).toThrow();
+    expect(() => validateReviewInput({ ...valid, elapsedMs: -1 })).toThrow();
+    expect(() => validateReviewInput({ ...valid, clientKey: "retry-1" })).toThrow();
   });
 
   it("validates statuses and daily minutes", () => {

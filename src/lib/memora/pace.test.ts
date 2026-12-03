@@ -50,5 +50,8 @@ describe("pace", () => {
     expect(estimateMinutes(0)).toBe(1);
     expect(estimateMinutes(10)).toBe(2);
     expect(estimateMinutes(50)).toBe(10);
+    // A new word takes 45 s, as in the pace: 5 reviews + 6 new ≈ 6 min, not 3.
+    expect(estimateMinutes(5, 6)).toBe(6);
+    expect(estimateMinutes(0, 0, 3)).toBe(3);
   });
 });

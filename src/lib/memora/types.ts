@@ -120,6 +120,14 @@ export type PracticeSummary = {
   dayStart: string;
 };
 
+/** One load of the practice session. */
+export type PracticeLoad = {
+  cards: PracticeCard[];
+  summary: PracticeSummary;
+  /** Writing/speaking cards one more "extra" step would add beyond today's quota. */
+  moreProduction: Record<"sentence" | "speaking", number>;
+};
+
 export type WordProgressLevel = 0 | 1 | 2 | 3;
 
 export type WordListItem = {

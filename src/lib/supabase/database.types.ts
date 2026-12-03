@@ -54,6 +54,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_seconds?: number
           characters?: number
@@ -89,6 +90,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -118,6 +120,7 @@ export type Database = {
           user_id: string
           user_word_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           difficulty?: number
@@ -178,6 +181,7 @@ export type Database = {
           source: string
           stack: string
         }
+        ComputedFields: never
         Insert: {
           digest?: string
           fingerprint: string
@@ -214,6 +218,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_ms?: number
           created_at?: string
@@ -232,9 +237,8 @@ export type Database = {
       }
       lexicon: {
         Row: {
-          audio_url: string | null
           cefr: string | null
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           enrich_model: string | null
           enriched_at: string | null
@@ -245,10 +249,10 @@ export type Database = {
           source_list: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          audio_url?: string | null
           cefr?: string | null
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           enrich_model?: string | null
           enriched_at?: string | null
@@ -260,9 +264,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          audio_url?: string | null
           cefr?: string | null
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           enrich_model?: string | null
           enriched_at?: string | null
@@ -281,6 +284,7 @@ export type Database = {
           list: string
           rank: number
         }
+        ComputedFields: never
         Insert: {
           lexicon_id: string
           list: string
@@ -320,6 +324,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           calibrated_at?: string | null
           created_at?: string
@@ -368,6 +373,7 @@ export type Database = {
           user_agent: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -391,42 +397,46 @@ export type Database = {
       review_logs: {
         Row: {
           card_id: string
+          client_key: string | null
           counted_ms: number
           elapsed_ms: number
           id: string
           rating: Database["public"]["Enums"]["review_rating"]
           response_text: string
           reviewed_at: string
-          schedule_after: Json
-          schedule_before: Json
+          schedule_after: NonNullable<Json>
+          schedule_before: NonNullable<Json>
           user_id: string
           user_word_id: string
           was_correct: boolean
         }
+        ComputedFields: never
         Insert: {
           card_id: string
+          client_key?: string | null
           counted_ms?: number
           elapsed_ms?: number
           id?: string
           rating: Database["public"]["Enums"]["review_rating"]
           response_text?: string
           reviewed_at?: string
-          schedule_after: Json
-          schedule_before: Json
+          schedule_after: NonNullable<Json>
+          schedule_before: NonNullable<Json>
           user_id?: string
           user_word_id: string
           was_correct: boolean
         }
         Update: {
           card_id?: string
+          client_key?: string | null
           counted_ms?: number
           elapsed_ms?: number
           id?: string
           rating?: Database["public"]["Enums"]["review_rating"]
           response_text?: string
           reviewed_at?: string
-          schedule_after?: Json
-          schedule_before?: Json
+          schedule_after?: NonNullable<Json>
+          schedule_before?: NonNullable<Json>
           user_id?: string
           user_word_id?: string
           was_correct?: boolean
@@ -451,7 +461,7 @@ export type Database = {
       user_words: {
         Row: {
           assumed_known: boolean
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           id: string
           lemma: string
@@ -461,9 +471,10 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assumed_known?: boolean
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           lemma: string
@@ -475,7 +486,7 @@ export type Database = {
         }
         Update: {
           assumed_known?: boolean
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           lemma?: string
@@ -500,7 +511,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      ai_month_spend: { Args: never; Returns: number }
+      ai_month_spend: { Args: Record<PropertyKey, never>; Returns: number }
       ai_reserve: {
         Args: {
           p_estimate: number
@@ -516,6 +527,16 @@ export type Database = {
           reason: string
           reservation_id: string
         }[]
+      }
+      count_due_words: {
+        Args: {
+          p_day_start: string
+          p_now: string
+          p_sentence_left: number
+          p_speaking_left: number
+          p_uid: string
+        }
+        Returns: number
       }
       get_day_activity: {
         Args: { p_tz: string }
@@ -546,19 +567,37 @@ export type Database = {
           word_reviewed_at: string
         }[]
       }
-      get_practice_overview: {
-        Args: { p_tz: string }
-        Returns: {
-          active_cards: number
-          daily_minutes: number
-          day_start: string
-          due_words: number
-          new_ready: number
-          new_today: number
-          next_due_at: string
-          reviews_today: number
-        }[]
-      }
+      get_practice_overview:
+        | {
+            Args: { p_tz: string }
+            Returns: {
+              active_cards: number
+              daily_minutes: number
+              day_start: string
+              due_words: number
+              new_ready: number
+              new_today: number
+              next_due_at: string
+              reviews_today: number
+            }[]
+          }
+        | {
+            Args: {
+              p_sentence_left: number
+              p_speaking_left: number
+              p_tz: string
+            }
+            Returns: {
+              active_cards: number
+              daily_minutes: number
+              day_start: string
+              due_words: number
+              new_ready: number
+              new_today: number
+              next_due_at: string
+              reviews_today: number
+            }[]
+          }
       get_program_calibration: {
         Args: { p_since: string }
         Returns: {
@@ -579,21 +618,43 @@ export type Database = {
         }[]
       }
       get_progress_stats: { Args: { p_tz: string }; Returns: Json }
-      get_reminder_candidates: {
-        Args: { p_now?: string }
-        Returns: {
-          daily_minutes: number
-          due_words: number
-          last_reminder_day: string
-          met_days: string[]
-          new_ready: number
-          reminder_end: number
-          reminder_start: number
-          timezone: string
-          user_id: string
-        }[]
+      get_reminder_candidates:
+        | {
+            Args: { p_now?: string }
+            Returns: {
+              daily_minutes: number
+              due_words: number
+              last_reminder_day: string
+              met_days: string[]
+              new_ready: number
+              reminder_end: number
+              reminder_start: number
+              timezone: string
+              user_id: string
+            }[]
+          }
+        | {
+            Args: {
+              p_now: string
+              p_sentence_available: boolean
+              p_speaking_available: boolean
+            }
+            Returns: {
+              daily_minutes: number
+              due_words: number
+              last_reminder_day: string
+              met_days: string[]
+              new_ready: number
+              reminder_end: number
+              reminder_start: number
+              timezone: string
+              user_id: string
+            }[]
+          }
+      is_current_user_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
-      is_current_user_allowed: { Args: never; Returns: boolean }
       record_error: {
         Args: {
           p_digest: string
@@ -606,6 +667,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_review: {
+        Args: {
+          p_after: Json
+          p_before: Json
+          p_card_id: string
+          p_client_key: string
+          p_counted_ms: number
+          p_elapsed_ms: number
+          p_rating: Database["public"]["Enums"]["review_rating"]
+          p_response_text: string
+          p_reviewed_at: string
+          p_unlock: Database["public"]["Enums"]["card_kind"][]
+        }
+        Returns: {
+          log_id: string
+          replayed: boolean
+          schedule: Json
+        }[]
+      }
       restore_words_backup: { Args: { p_words: Json }; Returns: number }
       save_push_subscription: {
         Args: {
@@ -615,6 +695,13 @@ export type Database = {
           p_user_agent?: string
         }
         Returns: undefined
+      }
+      undo_review: {
+        Args: { p_log_id: string }
+        Returns: {
+          card_id: string
+          schedule: Json
+        }[]
       }
     }
     Enums: {

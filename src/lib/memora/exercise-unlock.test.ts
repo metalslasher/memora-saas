@@ -18,24 +18,24 @@ const learning: StoredSchedule = { ...createStoredSchedule(), state: "Learning",
 describe("exercise unlocking", () => {
   it("opens recall once recognition graduates to a day or more", () => {
     const base = { kind: "recognition" as const, lemma: "reliable", content };
-    expect(kindsToUnlock({ ...base, rating: "good", after: learning })).toEqual([]);
-    expect(kindsToUnlock({ ...base, rating: "good", after: review(1) })).toEqual(["recall"]);
-    expect(kindsToUnlock({ ...base, rating: "again", after: review(1) })).toEqual([]);
+    expect(kindsToUnlock({ speakingEnabled: true, ...base, rating: "good", after: learning })).toEqual([]);
+    expect(kindsToUnlock({ speakingEnabled: true, ...base, rating: "good", after: review(1) })).toEqual(["recall"]);
+    expect(kindsToUnlock({ speakingEnabled: true, ...base, rating: "again", after: review(1) })).toEqual([]);
   });
 
   it("opens cloze and listening once recall is in Review", () => {
     const base = { kind: "recall" as const, rating: "good" as const, lemma: "reliable", content };
-    expect(kindsToUnlock({ ...base, after: learning })).toEqual([]);
-    expect(kindsToUnlock({ ...base, after: review(3) })).toEqual(["cloze", "listening"]);
+    expect(kindsToUnlock({ speakingEnabled: true, ...base, after: learning })).toEqual([]);
+    expect(kindsToUnlock({ speakingEnabled: true, ...base, after: review(3) })).toEqual(["cloze", "listening"]);
   });
 
   it("skips cloze without a matching example and listening for long phrases", () => {
     const after = review(3);
     expect(
-      kindsToUnlock({ kind: "recall", rating: "good", after, lemma: "reliable", content: { ...content, examples: [] } }),
+      kindsToUnlock({ speakingEnabled: true, kind: "recall", rating: "good", after, lemma: "reliable", content: { ...content, examples: [] } }),
     ).toEqual(["listening"]);
     expect(
-      kindsToUnlock({
+      kindsToUnlock({ speakingEnabled: true,
         kind: "recall",
         rating: "hard",
         after,
@@ -45,8 +45,17 @@ describe("exercise unlocking", () => {
     ).toEqual([]);
   });
 
+  it("opens the own sentence after a week of recall, speaking after it only while speaking is on", () => {
+    const recall = { kind: "recall" as const, rating: "good" as const, lemma: "reliable", content, speakingEnabled: true };
+    expect(kindsToUnlock({ ...recall, after: review(7) })).toEqual(["cloze", "listening", "sentence"]);
+    const sentence = { kind: "sentence" as const, rating: "good" as const, lemma: "reliable", content };
+    expect(kindsToUnlock({ ...sentence, after: review(5), speakingEnabled: true })).toEqual(["speaking"]);
+    expect(kindsToUnlock({ ...sentence, after: review(5), speakingEnabled: false })).toEqual([]);
+    expect(kindsToUnlock({ ...sentence, after: learning, speakingEnabled: true })).toEqual([]);
+  });
+
   it("does not unlock anything from the later exercises", () => {
-    expect(kindsToUnlock({ kind: "cloze", rating: "easy", after: review(9), lemma: "reliable", content })).toEqual([]);
+    expect(kindsToUnlock({ speakingEnabled: true, kind: "cloze", rating: "easy", after: review(9), lemma: "reliable", content })).toEqual([]);
   });
 
   it("lists exercises the word will still get", () => {
