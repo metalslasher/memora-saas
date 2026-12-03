@@ -187,7 +187,7 @@ async function assertPwa(page) {
 }
 
 async function assertLanding(page) {
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("згадаєш");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("скажеш");
   await expect(page.getByText(/QA/)).toHaveCount(0);
   // Link preview: Open Graph image is served as a PNG.
   const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
@@ -196,11 +196,8 @@ async function assertLanding(page) {
   expect(og.ok()).toBe(true);
   expect(og.headers()["content-type"]).toContain("image/png");
 
-  // The demo card uses the real answer check and auto-grade, no account needed.
-  await page.locator("#demo-answer").fill("figurd out");
-  await page.locator("#demo-answer").press("Enter");
-  await expect(page.getByText("Є описка")).toBeVisible();
-  await expect(page.getByText("Оцінка: Важко")).toBeVisible();
+  // The hero deck plays itself: the first card types an answer and gets the real verdict.
+  await expect(page.getByText("Є описка.")).toBeVisible({ timeout: 15000 });
   await shot(page, "landing");
 
   // Main action: request access = create an account (closed beta), sign-in for the invited.
