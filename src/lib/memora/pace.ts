@@ -25,6 +25,8 @@ export const DEFAULT_DAILY_MINUTES = 15;
 
 export const REVIEW_SECONDS = 12;
 export const NEW_WORD_SECONDS = 45;
+/** Own sentence / speak aloud: write or say it, read the feedback. */
+export const PRODUCTION_SECONDS = 50;
 export const REVIEWS_PER_NEW_WORD = 8;
 export const MAX_NEW_WORDS = 20;
 
@@ -59,8 +61,9 @@ export function sessionOptions(dailyMinutes: number) {
 }
 
 /** Rough minutes for the queue (header estimate), with the same costs as the pace. */
-export function estimateMinutes(reviews: number, newWords = 0) {
-  return Math.max(1, Math.ceil((reviews * REVIEW_SECONDS + newWords * NEW_WORD_SECONDS) / 60));
+export function estimateMinutes(reviews: number, newWords = 0, production = 0) {
+  const seconds = reviews * REVIEW_SECONDS + newWords * NEW_WORD_SECONDS + production * PRODUCTION_SECONDS;
+  return Math.max(1, Math.ceil(seconds / 60));
 }
 
 /** Per-card time counted towards the session: idle time is not counted. */

@@ -388,7 +388,7 @@ function WordSources() {
         <article className="rounded-2xl border border-line bg-surface-2 p-4 md:p-5">
           <h3 className="font-semibold tracking-tight">Тест словникового запасу</h3>
           <p className="mt-1 text-sm leading-6 text-muted">
-            5–7 хвилин: «знаєш це слово?» і перевірка значень. Серед слів є неіснуючі — так тест помічає вгадування.
+            ≈ 5 хвилин: «знаєш це слово?» і перевірка значень. Серед слів є неіснуючі — так тест помічає вгадування.
             Слова, які ти вже знаєш, одразу йдуть у складніші вправи.
           </p>
           <div className="mt-4 rounded-xl bg-surface-1 p-4 text-center">
@@ -626,7 +626,7 @@ function FinalCta() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_50%_0%,rgba(62,224,191,0.14),transparent_70%)]"
         />
         <h2 className="relative mx-auto max-w-2xl text-balance text-2xl font-semibold tracking-tight md:text-4xl">
-          Перший крок — тест на 5–7 хвилин
+          Перший крок — тест на 5 хвилин
         </h2>
         <p className="relative mx-auto mt-3 max-w-md text-[15px] leading-7 text-muted">
           Після входу Memora визначить твій словниковий запас, і перші слова з’являться в той самий день.
@@ -657,7 +657,7 @@ function Footer() {
         <p>
           Частотні списки:{" "}
           <a className="underline underline-offset-4 hover:text-accent" href="https://www.newgeneralservicelist.com/" rel="noopener noreferrer" target="_blank">
-            NGSL, NGSL-Spoken, BSL
+            NGSL, NGSL-Spoken, BSL, NGSL with SFI
           </a>{" "}
           (Browne, Culligan, Phillips), CC BY-SA 4.0
         </p>

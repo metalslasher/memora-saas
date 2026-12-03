@@ -137,6 +137,7 @@ function GoalLine() {
 
 function PracticeHeader({ practice }: { practice: PracticeSession }) {
   const fresh = practice.queue.filter(isNewWordCard).length;
+  const production = practice.queue.filter((card) => isProductionKind(card.kind)).length;
   const reviews = practice.queue.length - fresh;
   const parts: string[] = [];
   if (reviews > 0) parts.push(`${reviews} на повторення`);
@@ -153,7 +154,7 @@ function PracticeHeader({ practice }: { practice: PracticeSession }) {
               {parts.join(" · ")}
               <span className="whitespace-nowrap text-muted">
                 {" "}
-                <Clock3 className="inline size-3.5 align-[-2px]" /> ≈ {estimateMinutes(reviews, fresh)} хв
+                <Clock3 className="inline size-3.5 align-[-2px]" /> ≈ {estimateMinutes(reviews - production, fresh, production)} хв
               </span>
             </>
           ) : (
