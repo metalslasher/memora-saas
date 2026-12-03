@@ -1,6 +1,21 @@
-"use client";
+import { logo } from "@/lib/memora/brand";
 
-import { useId } from "react";
+/** The logo glyph alone (ink "M" under a dot), for tiles drawn elsewhere. */
+export function LogoGlyph({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 32 32">
+      <path
+        d={logo.path}
+        fill="none"
+        stroke={logo.glyph}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={logo.strokeWidth}
+      />
+      <circle {...logo.dot} fill={logo.glyph} />
+    </svg>
+  );
+}
 
 export function LogoMark({
   className = "size-8",
@@ -9,9 +24,6 @@ export function LogoMark({
   className?: string;
   title?: string;
 }) {
-  // Unique id: a gradient defined inside a hidden copy would break the others.
-  const gradientId = useId();
-
   return (
     <svg
       aria-hidden={title ? undefined : true}
@@ -20,29 +32,16 @@ export function LogoMark({
       viewBox="0 0 32 32"
     >
       {title ? <title>{title}</title> : null}
-      <defs>
-        <linearGradient
-          id={gradientId}
-          x1="0"
-          y1="0"
-          x2="32"
-          y2="32"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" stopColor="#6cf0d6" />
-          <stop offset="1" stopColor="#9b8cff" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
+      <rect width="32" height="32" rx={32 * logo.radius} fill={logo.tile} />
       <path
-        d="M9 22.5V11.9c0-.9 1.1-1.4 1.8-.7L16 16.7l5.2-5.5c.7-.7 1.8-.2 1.8.7v10.6"
+        d={logo.path}
         fill="none"
-        stroke="#03120f"
+        stroke={logo.glyph}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="2.7"
+        strokeWidth={logo.strokeWidth}
       />
-      <circle cx="16" cy="8.3" r="1.8" fill="#03120f" />
+      <circle {...logo.dot} fill={logo.glyph} />
     </svg>
   );
 }
@@ -57,9 +56,7 @@ export function Wordmark({
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark className={markClassName} />
-      <span className="text-[17px] font-semibold tracking-tight text-text">
-        Memora
-      </span>
+      <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-text">Memora</span>
     </span>
   );
 }

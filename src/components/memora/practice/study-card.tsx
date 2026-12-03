@@ -8,7 +8,7 @@ import { checkAnswer, type AnswerCheck, type DiffPart } from "@/lib/memora/answe
 import { autoGrade, ratingLabels } from "@/lib/memora/auto-grade";
 import { cardKindLabels, renderCard, type RenderedCard } from "@/lib/memora/card-render";
 import { formatInterval, previewNextDue } from "@/lib/memora/scheduler";
-import type { PracticeCard, ReviewRating } from "@/lib/memora/types";
+import type { CardKind, PracticeCard, ReviewRating } from "@/lib/memora/types";
 import { Badge, Button, Kbd } from "../shared-ui";
 import { playEnglish, prefetchEnglish, SpeakButton } from "../speech";
 import type { PracticeSession } from "./use-practice-session";
@@ -20,7 +20,7 @@ const ratingOrder: ReviewRating[] = ["again", "hard", "good", "easy"];
 
 const ratingTone: Record<ReviewRating, { soft: string; solid: string }> = {
   again: {
-    soft: "border-danger/25 bg-danger-soft text-[#ffb4aa] hover:border-danger/60",
+    soft: "border-danger/25 bg-danger-soft text-danger-strong hover:border-danger/60",
     solid: "border-danger bg-danger text-white",
   },
   hard: {
@@ -58,8 +58,24 @@ const verdictMeta: Record<AnswerCheck["verdict"], { label: string; className: st
   empty: { label: "", className: "" },
 };
 
+/** The practice card fills the rest of the screen on phones (the practice column is screen-high). */
 export const cardShellClass =
-  "animate-card relative flex flex-col overflow-hidden rounded-3xl border border-line-strong bg-gradient-to-b from-surface-3/80 to-surface-2 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] max-lg:min-h-[calc(100dvh-17rem)]";
+  "animate-card relative flex flex-1 flex-col overflow-hidden rounded-card border border-line-strong bg-surface-2";
+
+/** Exercise tones, the same as on the landing deck: recognize, recall, listen, speak. */
+export const kindTone: Record<CardKind, { dot: string; line: string }> = {
+  recognition: { dot: "bg-tone-recognize", line: "via-tone-recognize/70" },
+  recall: { dot: "bg-tone-recall", line: "via-tone-recall/70" },
+  cloze: { dot: "bg-tone-recall", line: "via-tone-recall/70" },
+  listening: { dot: "bg-tone-listen", line: "via-tone-listen/70" },
+  sentence: { dot: "bg-tone-speak", line: "via-tone-speak/70" },
+  speaking: { dot: "bg-tone-speak", line: "via-tone-speak/70" },
+};
+
+/** A word or short phrase is set in the display face, like the landing cards. */
+export function headwordClass(text: string) {
+  return text.length <= 32 ? "font-display text-[30px] leading-tight md:text-[44px]" : "";
+}
 
 export function cardStageBadge(card: PracticeCard) {
   if (card.schedule.reps === 0) {
@@ -115,6 +131,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
   const isLeech = card.schedule.lapses >= LEECH_LAPSES || (card.schedule.lapses === LEECH_LAPSES - 1 && willFail);
   const isShortCue = view.cue.length <= 90;
   const isListening = view.kind === "listening";
+  const headword = headwordClass(view.cue);
 
   // Focus the answer field on devices with a real keyboard.
   useEffect(() => {
@@ -194,15 +211,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
   }
 
   return (
-    <article
-      key={card.id}
-      className={cardShellClass}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent"
-      />
-
+    <article key={card.id} className={cardShellClass}>
       <CardTopBar card={card} kindLabel={cardKindLabels[view.kind]} onPause={() => pause(card.id)} />
 
       <div
@@ -217,7 +226,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
           <div className="mt-3 flex justify-center">
             <button
               aria-label="Прослухати ще раз"
-              className="inline-flex h-14 items-center gap-2.5 rounded-2xl border border-accent/30 bg-accent-soft px-6 text-base font-semibold text-accent transition hover:border-accent/60 active:scale-[0.98]"
+              className="inline-flex h-16 items-center gap-3 rounded-full bg-tone-listen px-8 text-base font-semibold text-ink transition hover:brightness-110 active:scale-[0.98]"
               onClick={() => view.audio && void playEnglish(view.audio, { rate: 0.85 })}
               type="button"
             >
@@ -228,7 +237,7 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
         ) : (
           <h2
             className={`mt-1.5 text-balance font-semibold leading-snug tracking-tight ${
-              isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl"
+              headword || (isShortCue ? "text-2xl md:text-[32px] md:leading-tight" : "text-xl md:text-2xl")
             }`}
             lang={view.cueLanguage}
           >
@@ -317,16 +326,25 @@ export function StudyCardView({ card, practice }: { card: PracticeCard; practice
 /** Stage badge, exercise name, edit and pause — the top row of every practice card. */
 export function CardTopBar({ card, kindLabel, onPause }: { card: PracticeCard; kindLabel: string; onPause: () => void }) {
   const stage = cardStageBadge(card);
+  const tone = kindTone[card.kind];
   return (
+  <>
+  <div
+    aria-hidden="true"
+    className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${tone.line}`}
+  />
   <div className="flex items-center justify-between gap-3 px-4 pt-3 md:px-6 md:pt-4">
-    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-2">
+        <span aria-hidden="true" className={`size-2 rounded-full ${tone.dot}`} />
+        {kindLabel}
+      </span>
       <Badge tone={stage.tone}>{stage.label}</Badge>
-      <span className="text-xs text-faint">{kindLabel}</span>
     </div>
     <div className="flex shrink-0 items-center">
       <Link
         aria-label="Редагувати слово"
-        className="grid size-10 place-items-center rounded-xl text-faint transition hover:bg-surface-4 hover:text-text"
+        className="grid size-10 place-items-center rounded-full text-faint transition hover:bg-surface-4 hover:text-text"
         href={`/app/words/${card.userWordId}`}
         title="Редагувати слово"
       >
@@ -334,7 +352,7 @@ export function CardTopBar({ card, kindLabel, onPause }: { card: PracticeCard; k
       </Link>
       <button
         aria-label="Поставити картку на паузу"
-        className="grid size-10 place-items-center rounded-xl text-faint transition hover:bg-surface-4 hover:text-text"
+        className="grid size-10 place-items-center rounded-full text-faint transition hover:bg-surface-4 hover:text-text"
         onClick={onPause}
         title="Пауза: картка зникне з черги"
         type="button"
@@ -343,6 +361,7 @@ export function CardTopBar({ card, kindLabel, onPause }: { card: PracticeCard; k
       </button>
     </div>
   </div>
+  </>
   );
 }
 

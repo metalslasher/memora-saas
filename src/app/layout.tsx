@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { brand } from "@/lib/memora/brand";
 import "./globals.css";
 
 const geist = Geist({
@@ -14,6 +15,14 @@ const geistMono = Geist_Mono({
   display: "swap",
   // Only small counters use it; preloading would compete with the main font on slow phones.
   preload: false,
+});
+
+// Display face of the whole product: headlines, headwords, big numbers, the wordmark.
+const unbounded = Unbounded({
+  subsets: ["latin", "cyrillic"],
+  weight: "600",
+  variable: "--font-unbounded",
+  display: "swap",
 });
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -44,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06080c",
+  themeColor: brand.ink,
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -59,7 +68,7 @@ export default function RootLayout({
   return (
     <html
       lang="uk"
-      className={`h-full ${geist.variable} ${geistMono.variable}`}
+      className={`h-full ${geist.variable} ${geistMono.variable} ${unbounded.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-ink text-text antialiased">{children}</body>

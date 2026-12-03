@@ -15,8 +15,8 @@ type Phase = "idle" | "typing" | "press" | "reveal" | "leave";
 const TYPE_MS = { answer: 95, transcript: 42 } as const;
 const PRESS_MS = 320;
 
-const dark = "bg-[#06080c] text-white";
-const field = "flex h-12 w-full items-center rounded-2xl border-2 border-black/15 bg-white/35 px-4 text-base";
+const dark = "bg-ink text-white";
+const field = "flex h-12 w-full items-center rounded-field border-2 border-black/15 bg-white/35 px-4 text-base";
 
 export function Deck() {
   const [index, setIndex] = useState(0);
@@ -97,7 +97,7 @@ export function Deck() {
               key={item.name}
               aria-hidden={!isTop}
               aria-label={isTop ? `Вправа «${item.name}»` : undefined}
-              className={`absolute inset-0 flex flex-col rounded-[2rem] p-5 text-[#06080c] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] md:p-7 ${item.tone} ${
+              className={`absolute inset-0 flex flex-col rounded-card p-5 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] md:p-7 ${item.tone} ${
                 isTop ? (shownPhase === "leave" ? "deck-leave z-30" : "deck-settle z-30") : depth === 1 ? "z-20" : "z-10"
               }`}
               onAnimationEnd={(event) => {
@@ -109,7 +109,7 @@ export function Deck() {
                   : { transform: `translateY(${-18 * depth}px) scale(${1 - 0.05 * depth}) rotate(${depth === 1 ? 3 : -3}deg)` }
               }
             >
-              <p className="font-[family-name:var(--font-display)] text-sm font-semibold">{item.name}</p>
+              <p className="font-display text-sm font-semibold">{item.name}</p>
               {isTop ? <CardBody chars={shownChars} name={item.name} phase={shownPhase} /> : null}
             </article>
           );
@@ -134,7 +134,7 @@ export function Deck() {
 }
 
 function Caret() {
-  return <span aria-hidden="true" className="deck-caret ml-px inline-block h-5 w-0.5 bg-[#06080c] align-middle" />;
+  return <span aria-hidden="true" className="deck-caret ml-px inline-block h-5 w-0.5 bg-ink align-middle" />;
 }
 
 function TypedField({ text, chars, phase, placeholder }: { text: string; chars: number; phase: Phase; placeholder: string }) {
@@ -150,7 +150,7 @@ function TypedField({ text, chars, phase, placeholder }: { text: string; chars: 
 function CheckButton({ phase, label }: { phase: Phase; label: string }) {
   return (
     <div
-      className={`mt-2.5 grid h-12 w-full place-items-center rounded-2xl text-[15px] font-semibold transition duration-150 ${dark} ${
+      className={`mt-2.5 grid h-12 w-full place-items-center rounded-full text-[15px] font-semibold transition duration-150 ${dark} ${
         phase === "press" ? "scale-[0.97] opacity-80" : ""
       }`}
     >
@@ -184,7 +184,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
         <div className="mt-auto">
           {done ? (
             <div>
-              <p className="deck-rise font-[family-name:var(--font-display)] text-3xl font-semibold" lang="en">
+              <p className="deck-rise font-display text-3xl font-semibold" lang="en">
                 figure out
               </p>
               <Verdict name="Пропуск" />
@@ -212,7 +212,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
             {[0.5, 0.9, 0.6, 1, 0.7, 0.4, 0.8].map((height, bar) => (
               <span
                 key={bar}
-                className="deck-bar w-1.5 rounded-full bg-[#06080c]/70"
+                className="deck-bar w-1.5 rounded-full bg-ink/70"
                 style={{ height: `${height * 100}%`, animationDelay: `${bar * 90}ms` }}
               />
             ))}
@@ -222,7 +222,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
         <div className="mt-auto">
           {done ? (
             <div>
-              <p className="deck-rise font-[family-name:var(--font-display)] text-3xl font-semibold" lang="en">
+              <p className="deck-rise font-display text-3xl font-semibold" lang="en">
                 figure out
               </p>
               <Verdict name="На слух" />
@@ -241,7 +241,7 @@ function CardBody({ name, phase, chars }: { name: string; phase: Phase; chars: n
   if (name === "Впізнати") {
     return (
       <>
-        <p className="mt-6 font-[family-name:var(--font-display)] text-[34px] font-semibold leading-none md:text-4xl" lang="en">
+        <p className="mt-6 font-display text-[34px] font-semibold leading-none md:text-4xl" lang="en">
           breakthrough
         </p>
         <p className="mt-2 text-[15px] text-black/65">Що це українською?</p>

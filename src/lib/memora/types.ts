@@ -76,6 +76,8 @@ export type WordDraft = {
 export type Profile = {
   id: string;
   timezone: string;
+  /** true: timezone follows the browser; false: pinned in Settings. */
+  timezoneAuto: boolean;
   dailyMinutes: number;
   goals: string[];
   /** Set when onboarding (test → goals → minutes) is done; the daily feed runs only then. */

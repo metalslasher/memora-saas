@@ -99,7 +99,7 @@ export function WordDetailView({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight md:text-[28px]" lang="en">
+          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold tracking-tight md:text-[28px]" lang="en">
             {word.lemma}
             <SpeakButton text={word.lemma} />
           </h1>

@@ -20,10 +20,16 @@ import {
 } from "@/lib/memora/vocab-test";
 import { vocabTestPool } from "@/lib/memora/vocab-test-pool";
 import { hardNavigate } from "./hard-navigate";
-import { Button, SegmentedControl, ShellPanel, StatusBanner } from "./shared-ui";
+import { Button, ShellPanel, StatusBanner } from "./shared-ui";
 import { formatError, plural } from "./utils";
 
 type Step = "intro" | "test" | "check" | "result" | "goals" | "minutes";
+
+/** Every step is one screen-high card on phones, its action at the bottom; a centred card on desktop. */
+const panel = "flex flex-1 flex-col p-5 md:p-6 lg:min-h-[26rem] lg:flex-none";
+const title = "font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]";
+const bottom = "mt-auto pt-6";
+const bigButton = "h-16 rounded-full px-6 text-base";
 
 const goalIcons: Record<Goal, LucideIcon> = {
   general: BookOpen,
@@ -128,7 +134,7 @@ export function OnboardingFlow({
           : 1;
 
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <div className="fill-mobile mx-auto flex w-full max-w-xl flex-col lg:min-h-[calc(100dvh-5rem)] lg:justify-center">
       <div className="flex items-center gap-3 text-xs text-muted">
         <span className="shrink-0 font-medium text-text-2">
           Крок {stepNumber} з 3 · {stepNumber === 1 ? "рівень" : stepNumber === 2 ? "цілі" : "темп"}
@@ -143,7 +149,7 @@ export function OnboardingFlow({
         ) : null}
       </div>
 
-      <div className="mt-3">
+      <div className="mt-3 flex flex-1 flex-col lg:flex-none">
         {step === "intro" ? (
           <Intro
             isRetake={isRetake}
@@ -181,19 +187,19 @@ export function OnboardingFlow({
 
 function Intro({ isRetake, onStart, onSkip }: { isRetake: boolean; onStart: () => void; onSkip: () => void }) {
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+    <ShellPanel className={panel}>
+      <h1 className={title}>
         {isRetake ? "Перевіримо рівень ще раз" : "Спершу визначимо твій рівень"}
       </h1>
-      <ul className="mt-3 space-y-1.5 text-sm leading-6 text-text-2">
+      <ul className="mt-4 space-y-2 text-[15px] leading-6 text-text-2">
         <li>• Бачиш англійське слово — відповідаєш, чи знаєш його. Близько 5 хвилин.</li>
         <li>• Деякі слова вигадані: якщо не впевнений — тисни «Не знаю».</li>
       </ul>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Button variant="primary" size="lg" onClick={onStart}>
+      <div className={`${bottom} flex flex-col gap-2`}>
+        <Button className={bigButton} variant="primary" size="bare" onClick={onStart}>
           Почати тест
         </Button>
-        <Button variant="ghost" size="lg" onClick={onSkip}>
+        <Button className="min-h-12 rounded-full px-5 py-2 text-[15px] leading-5" variant="ghost" size="bare" onClick={onSkip}>
           {isRetake ? "Без тесту — змінити цілі й темп" : "Пропустити — почати з найпоширеніших слів"}
         </Button>
       </div>
@@ -226,20 +232,20 @@ function YesNo({ state, onAnswer }: { state: TestState; onAnswer: (yes: boolean)
   if (!item) return null;
 
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <p className="text-center text-xs text-muted">Знаєш це слово?</p>
+    <ShellPanel className={panel}>
+      <p className="text-center text-sm text-muted">Знаєш це слово?</p>
       <p
-        className="mt-6 mb-7 break-words text-center text-3xl font-semibold tracking-tight md:text-4xl"
+        className="font-display my-auto break-words py-10 text-center text-[40px] font-semibold leading-tight tracking-[-0.02em] md:text-5xl"
         data-testid="test-word"
         lang="en"
       >
         {item.word}
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        <Button size="lg" onClick={() => onAnswer(false)}>
+      <div className="grid grid-cols-2 gap-3">
+        <Button className={bigButton} size="bare" onClick={() => onAnswer(false)}>
           Не знаю
         </Button>
-        <Button size="lg" variant="primary" onClick={() => onAnswer(true)}>
+        <Button className={bigButton} size="bare" variant="primary" onClick={() => onAnswer(true)}>
           Знаю
         </Button>
       </div>
@@ -260,21 +266,21 @@ function MeaningCheck({
   onAnswer: (index: number | null) => void;
 }) {
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <p className="text-center text-xs text-muted">
+    <ShellPanel className={panel}>
+      <p className="text-center text-sm text-muted">
         Перевірка {position} з {total} · що означає слово?
       </p>
-      <p className="mt-4 mb-5 break-words text-center text-3xl font-semibold tracking-tight" lang="en">
+      <p className="font-display my-auto break-words py-8 text-center text-[36px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]" lang="en">
         {item.word}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         {item.options.map((option, index) => (
-          <Button key={`${item.word}-${option}`} size="lg" onClick={() => onAnswer(index)}>
+          <Button key={`${item.word}-${option}`} className="min-h-14 rounded-full px-5 py-2 text-[15px] leading-5" size="bare" onClick={() => onAnswer(index)}>
             {option}
           </Button>
         ))}
       </div>
-      <Button className="mt-2 w-full" variant="ghost" onClick={() => onAnswer(null)}>
+      <Button className="mt-2 h-12 w-full rounded-full text-[15px]" size="bare" variant="ghost" onClick={() => onAnswer(null)}>
         Не знаю
       </Button>
     </ShellPanel>
@@ -284,14 +290,14 @@ function MeaningCheck({
 function Result({ result, onNext }: { result: TestResult; onNext: () => void }) {
   const level = cefrFromVocab(result.vocab);
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <p className="text-xs text-muted">Твій пасивний словник</p>
-      <p className="mt-1 text-3xl font-semibold tracking-tight" data-testid="test-vocab">
+    <ShellPanel className={panel}>
+      <p className="text-sm text-muted">Твій пасивний словник</p>
+      <p className="font-display mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em]" data-testid="test-vocab">
         ≈ {result.vocab.toLocaleString("uk-UA")} слів
         <span className="ml-2 align-middle text-base font-medium text-accent">рівень ≈ {level}</span>
       </p>
-      <div className="mt-4" aria-label="Скільки слів знаєш у кожній тисячі">
-        <div className="flex h-20 items-end gap-1">
+      <div className="mt-6 flex flex-1 flex-col" aria-label="Скільки слів знаєш у кожній тисячі">
+        <div className="flex min-h-20 flex-1 items-end gap-1 lg:h-32 lg:flex-none">
           {Array.from({ length: BANDS }, (_, index) => {
             const share = result.bands[index] ?? 0;
             return (
@@ -316,7 +322,7 @@ function Result({ result, onNext }: { result: TestResult; onNext: () => void }) 
       <p className="mt-3 text-sm leading-6 text-text-2">
         Стовпчики — яка частка кожної тисячі найчастотніших слів тобі знайома.
       </p>
-      <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" onClick={onNext}>
+      <Button className={`mt-6 w-full ${bigButton}`} variant="primary" size="bare" onClick={onNext}>
         Далі
       </Button>
     </ShellPanel>
@@ -325,13 +331,15 @@ function Result({ result, onNext }: { result: TestResult; onNext: () => void }) 
 
 function Goals({ goals, onChange, onNext }: { goals: Goal[]; onChange: (goals: Goal[]) => void; onNext: () => void }) {
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <h1 className="text-xl font-semibold tracking-tight">Для чого тобі англійська?</h1>
+    <ShellPanel className={panel}>
+      <h1 className={title}>Для чого тобі англійська?</h1>
       <p className="mt-1 text-sm text-muted">Можна кілька.</p>
-      <GoalPicker className="mt-4" goals={goals} onChange={onChange} />
-      <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" disabled={goals.length === 0} onClick={onNext}>
+      <GoalPicker className="mt-5 [&>button]:min-h-24 [&>button]:p-4" goals={goals} onChange={onChange} />
+      <div className={bottom}>
+      <Button className={`${bigButton} w-full`} variant="primary" size="bare" disabled={goals.length === 0} onClick={onNext}>
         Далі
       </Button>
+      </div>
     </ShellPanel>
   );
 }
@@ -356,7 +364,7 @@ export function GoalPicker({
           <button
             key={goal}
             aria-pressed={selected}
-            className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition disabled:opacity-60 ${
+            className={`flex items-start gap-2.5 rounded-field border p-3 text-left transition disabled:opacity-60 ${
               selected
                 ? "border-accent/70 bg-accent-soft text-text"
                 : "border-line-strong bg-surface-3/40 text-text-2 hover:border-accent/40"
@@ -392,21 +400,35 @@ function Minutes({
   onStart: () => void;
 }) {
   return (
-    <ShellPanel className="p-5 md:p-6">
-      <h1 className="text-xl font-semibold tracking-tight">Скільки часу на день?</h1>
-      <SegmentedControl
-        ariaLabel="Хвилин на день"
-        className="mt-4 w-full"
-        options={DAILY_MINUTES_OPTIONS.map((value) => ({ value: String(value), label: `${value} хв` }))}
-        value={String(minutes)}
-        onChange={(value) => onChange(Number(value))}
-      />
-      <p className="mt-2 text-sm leading-6 text-muted">
-        Це ≈ {plural(newWordsPerDay(minutes, 0), ["нове слово", "нові слова", "нових слів"])} на день плюс повторення.
-      </p>
-      <Button className="mt-5 w-full sm:w-auto" variant="primary" size="lg" isLoading={isSaving} onClick={onStart}>
+    <ShellPanel className={panel}>
+      <h1 className={title}>Скільки часу на день?</h1>
+      <div aria-label="Хвилин на день" className="mt-5 grid gap-2" role="radiogroup">
+        {DAILY_MINUTES_OPTIONS.map((value) => {
+          const selected = value === minutes;
+          return (
+            <button
+              key={value}
+              aria-checked={selected}
+              className={`flex h-14 items-center justify-between gap-3 rounded-field border px-4 text-left transition ${
+                selected ? "border-accent/70 bg-accent-soft" : "border-line-strong bg-surface-3/40 hover:border-accent/40"
+              }`}
+              onClick={() => onChange(value)}
+              role="radio"
+              type="button"
+            >
+              <span className="font-display text-lg font-semibold">{value} хв</span>
+              <span className={`text-sm ${selected ? "text-text-2" : "text-muted"}`}>
+                ≈ {plural(newWordsPerDay(value, 0), ["нове слово", "нові слова", "нових слів"])}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={bottom}>
+      <Button className={`${bigButton} w-full`} variant="primary" size="bare" isLoading={isSaving} onClick={onStart}>
         {isSaving ? "Готуємо слова…" : "Почати"}
       </Button>
+      </div>
     </ShellPanel>
   );
 }

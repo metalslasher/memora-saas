@@ -63,8 +63,8 @@ function Kpi({
   }[tone];
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line bg-surface-2/70 px-3 py-2.5 md:block md:rounded-2xl md:p-4">
-      <p className="flex items-center gap-2 text-xl font-semibold tracking-tight md:text-[28px]">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-field border border-line bg-surface-2/70 px-3 py-2.5 md:block md:rounded-card md:p-4">
+      <p className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight md:text-[28px]">
         <span className={`hidden size-8 shrink-0 place-items-center rounded-lg md:grid ${toneClass}`}>
           <Icon className="size-4" />
         </span>
@@ -204,7 +204,7 @@ function MemoryStages({ stats }: { stats: ProgressStats }) {
             <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${stage.className}`} />
             <div>
               <dt className="text-sm text-text-2">{stage.label}</dt>
-              <dd className="text-lg font-semibold leading-6 tracking-tight">{counts[stage.key]}</dd>
+              <dd className="font-display text-lg font-semibold leading-6 tracking-tight">{counts[stage.key]}</dd>
               <dd className="text-xs text-faint">{stage.hint}</dd>
             </div>
           </div>

@@ -101,7 +101,7 @@ export function AuthModal({
             {mode === "reset" ? (
               <button
                 aria-label="Назад до входу"
-                className="-ml-1 grid size-8 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text"
+                className="-ml-1 grid size-8 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text"
                 onClick={() => changeMode("sign-in")}
                 type="button"
               >
@@ -119,11 +119,11 @@ export function AuthModal({
 
       <form className="overflow-y-auto px-5 pb-6 pt-5" noValidate onSubmit={submit}>
         {mode !== "reset" ? (
-          <div className="mb-5 grid grid-cols-2 rounded-xl border border-line bg-surface-1 p-1">
+          <div className="mb-5 grid grid-cols-2 rounded-full border border-line bg-surface-1 p-1">
             {(["sign-in", "sign-up"] as const).map((item) => (
               <button
                 key={item}
-                className={`h-9 rounded-lg text-sm font-medium transition ${
+                className={`h-9 rounded-full text-sm font-medium transition ${
                   mode === item ? "bg-surface-4 text-text" : "text-muted hover:text-text"
                 }`}
                 onClick={() => changeMode(item)}

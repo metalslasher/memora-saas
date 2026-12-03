@@ -5,12 +5,13 @@ import type { TestResult } from "../vocab-test";
 import { check, isUniqueViolation, maybe, must, type Db } from "./db";
 
 const profileColumns =
-  "id,timezone,daily_minutes,goals,onboarded_at,program_rank,known_rank,calibrated_at,level_estimate,speaking_enabled,reminders_enabled,reminder_start,reminder_end";
+  "id,timezone,timezone_auto,daily_minutes,goals,onboarded_at,program_rank,known_rank,calibrated_at,level_estimate,speaking_enabled,reminders_enabled,reminder_start,reminder_end";
 
 type ProfileRow = Pick<
   Database["public"]["Tables"]["profiles"]["Row"],
   | "id"
   | "timezone"
+  | "timezone_auto"
   | "daily_minutes"
   | "goals"
   | "onboarded_at"
@@ -28,6 +29,7 @@ export function mapProfile(row: ProfileRow): Profile {
   return {
     id: row.id,
     timezone: row.timezone,
+    timezoneAuto: row.timezone_auto,
     dailyMinutes: row.daily_minutes,
     goals: row.goals,
     onboardedAt: row.onboarded_at,
@@ -91,8 +93,14 @@ export async function updateSpeakingEnabled(db: Db, userId: string, enabled: boo
   return row.speaking_enabled;
 }
 
-export async function updateTimezone(db: Db, userId: string, timezone: string) {
-  check(await db.from("profiles").update({ timezone }).eq("id", userId));
+/** The browser zone, saved only while the learner has not pinned one (a stale tab cannot undo a manual choice). */
+export async function syncBrowserTimezone(db: Db, userId: string, timezone: string) {
+  check(await db.from("profiles").update({ timezone }).eq("id", userId).eq("timezone_auto", true));
+}
+
+/** Settings: follow the browser (auto) or pin a zone. */
+export async function setTimezoneChoice(db: Db, userId: string, choice: { auto: boolean; timezone: string }) {
+  check(await db.from("profiles").update({ timezone: choice.timezone, timezone_auto: choice.auto }).eq("id", userId));
 }
 
 /**

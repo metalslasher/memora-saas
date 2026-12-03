@@ -39,11 +39,11 @@ export function PracticeWorkspace({
   const { activeCard, session } = practice;
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="fill-mobile mx-auto flex w-full max-w-3xl flex-col">
       <PracticeHeader practice={practice} />
       <GoalLine />
       {offerTest ? <TestOffer /> : null}
-      <div className="mt-3 md:mt-5">
+      <div className="mt-3 flex flex-1 flex-col md:mt-5">
         {activeCard ? (
           <>
             <SessionProgress practice={practice} />
@@ -85,7 +85,7 @@ function TestOffer() {
       </Link>
       <button
         aria-label="Сховати пропозицію"
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text"
         onClick={() => {
           window.localStorage.setItem(testOfferKey, "1");
           setVisible(false);
@@ -146,7 +146,7 @@ function PracticeHeader({ practice }: { practice: PracticeSession }) {
 
   return (
     <div>
-      <h1 className="mb-1 text-[28px] font-semibold tracking-tight max-lg:sr-only">Практика</h1>
+      <h1 className="font-display mb-1 text-[26px] font-semibold tracking-tight max-lg:sr-only">Практика</h1>
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm leading-5 text-text-2" data-testid="practice-summary">
           {parts.length > 0 ? (
@@ -193,7 +193,7 @@ function SessionProgress({ practice }: { practice: PracticeSession }) {
         role="progressbar"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-accent to-violet transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -202,7 +202,7 @@ function SessionProgress({ practice }: { practice: PracticeSession }) {
       </span>
       <button
         aria-label="Скасувати останню оцінку"
-        className="-mr-2 grid size-10 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text disabled:pointer-events-none disabled:opacity-30"
+        className="-mr-2 grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text disabled:pointer-events-none disabled:opacity-30"
         disabled={!practice.canUndo}
         onClick={practice.undo}
         title="Скасувати останню оцінку (Z)"
@@ -242,12 +242,12 @@ function SessionComplete({ practice }: { practice: PracticeSession }) {
   const leftInQueue = practice.isTimeUp ? practice.queue.length : 0;
 
   return (
-    <div className="animate-card overflow-hidden rounded-3xl border border-line-strong bg-surface-2 text-center">
-      <div className="glow-accent px-6 pb-5 pt-8 md:pt-10">
-        <div className="animate-pop mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-accent-ink shadow-[0_12px_40px_-10px_rgba(62,224,191,0.8)]">
+    <div className="animate-card flex flex-1 flex-col overflow-hidden rounded-card border border-line-strong bg-surface-2 text-center">
+      <div className="flex flex-1 flex-col justify-center px-6 pb-6 pt-8 md:pt-10">
+        <div className="animate-pop mx-auto grid size-16 place-items-center rounded-full bg-accent text-accent-ink">
           <Check className="size-7" strokeWidth={2.5} />
         </div>
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight md:text-3xl">
+        <h2 className="font-display mt-5 text-2xl font-semibold tracking-tight md:text-3xl">
           {practice.isTimeUp ? "Час сесії вийшов" : "Сесію завершено"}
         </h2>
         {leftInQueue > 0 || nextLabel ? (
@@ -263,7 +263,7 @@ function SessionComplete({ practice }: { practice: PracticeSession }) {
         <SummaryStat label="час" value={formatDuration(endedAt - session.startedAt)} />
       </div>
 
-      <div className="flex flex-col items-center gap-4 px-6 py-5">
+      <div className="flex flex-col items-center gap-4 px-4 py-5 md:px-6">
         {streak.goalMet && streak.streak > 0 ? (
           <p className="inline-flex items-center gap-2 text-sm text-text-2">
             <Flame className="size-4 text-amber" />
@@ -321,8 +321,8 @@ function MoreProductionButton({ practice, primary }: { practice: PracticeSession
 
 function SummaryStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-2 py-4 [&:not(:last-child)]:border-r [&:not(:last-child)]:border-line">
-      <p className="text-xl font-semibold tracking-tight md:text-2xl">{value}</p>
+    <div className="px-2 py-5 [&:not(:last-child)]:border-r [&:not(:last-child)]:border-line">
+      <p className="font-display text-xl font-semibold tracking-tight md:text-2xl">{value}</p>
       <p className="mt-0.5 text-xs text-muted">{label}</p>
     </div>
   );
@@ -331,12 +331,14 @@ function SummaryStat({ label, value }: { label: string; value: string }) {
 function NothingDue({ practice }: { practice: PracticeSession }) {
   if (practice.summary.activeCards === 0) {
     return (
-      <div className="animate-card rounded-3xl border border-line-strong bg-surface-2 px-6 py-10 text-center">
-        <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+      <div className="animate-card flex flex-1 flex-col rounded-card border border-line-strong bg-surface-2 px-6 py-10 text-center">
+        <span aria-hidden="true" className="flex-1" />
+        <div className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
           <Target className="size-7" />
         </div>
         <h2 className="mt-5 text-xl font-semibold">Почни з першого слова</h2>
-        <div className="mt-6 flex justify-center">
+        <span aria-hidden="true" className="flex-1" />
+        <div className="mt-8 flex justify-center">
           <Link className={buttonClass("primary", "md")} href="/app/words">
             <Plus className="size-4" />
             Додати слово
@@ -349,8 +351,9 @@ function NothingDue({ practice }: { practice: PracticeSession }) {
   const nextLabel = formatNextDue(practice.nextDue);
 
   return (
-    <div className="animate-card rounded-3xl border border-line-strong bg-surface-2 px-6 py-10 text-center">
-      <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+    <div className="animate-card flex flex-1 flex-col rounded-card border border-line-strong bg-surface-2 px-6 py-10 text-center">
+      <span aria-hidden="true" className="flex-1" />
+      <div className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
         <Check className="size-7" />
       </div>
       <h2 className="mt-5 text-xl font-semibold">Усе повторено</h2>
@@ -359,7 +362,8 @@ function NothingDue({ practice }: { practice: PracticeSession }) {
           ? `Наступне повторення — ${nextLabel}.`
           : "Нових повторень поки немає."}
       </p>
-      <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+      <span aria-hidden="true" className="flex-1" />
+      <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
         {practice.heldBackNew > 0 ? (
           <Button
             icon={Sparkles}

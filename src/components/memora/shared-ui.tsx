@@ -19,7 +19,7 @@ export function ShellPanel({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-line bg-surface-2/80 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset,0_20px_60px_-30px_rgba(0,0,0,0.6)] ${className}`}
+      className={`rounded-card border border-line bg-surface-2/80 ${className}`}
       id={id}
     >
       {children}
@@ -73,12 +73,12 @@ export function StatusBanner({
 }) {
   const classes =
     tone === "error"
-      ? "border-danger/30 bg-danger-soft text-[#ffc0b7]"
+      ? "border-danger/30 bg-danger-soft text-danger-strong"
       : "border-accent/30 bg-accent-soft text-accent-strong";
 
   return (
     <div
-      className={`flex items-start gap-2 rounded-xl border p-3 text-sm ${classes} ${className}`}
+      className={`flex items-start gap-2 rounded-field border p-3 text-sm ${classes} ${className}`}
       role={tone === "error" ? "alert" : "status"}
     >
       {tone === "error" ? (
@@ -118,7 +118,7 @@ export function Toast({
   if (!toast) return null;
 
   const toneClass = {
-    error: "border-danger/40 text-[#ffc0b7]",
+    error: "border-danger/40 text-danger-strong",
     success: "border-accent/30 text-text",
     info: "border-line-strong text-text",
   }[toast.tone];
@@ -127,7 +127,7 @@ export function Toast({
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[70] flex justify-center px-4 lg:bottom-6">
       <div
         key={toast.id}
-        className={`animate-rise pointer-events-auto flex max-w-lg items-center gap-3 rounded-2xl border bg-surface-3/95 py-2.5 pl-4 pr-2 text-sm shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] ${toneClass}`}
+        className={`animate-rise pointer-events-auto flex max-w-lg items-center gap-3 rounded-field border bg-surface-3/95 py-2.5 pl-4 pr-2 text-sm shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] ${toneClass}`}
         role={toast.tone === "error" ? "alert" : "status"}
       >
         {toast.tone === "error" ? (
@@ -150,7 +150,7 @@ export function Toast({
         ) : null}
         <button
           aria-label="Закрити повідомлення"
-          className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-4 hover:text-text"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-4 hover:text-text"
           onClick={onDismiss}
           type="button"
         >
@@ -177,7 +177,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       aria-label={ariaLabel}
-      className={`inline-grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-surface-1 p-1 ${className}`}
+      className={`inline-grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-line bg-surface-1 p-1 ${className}`}
       role="tablist"
     >
       {options.map((option) => {
@@ -187,9 +187,9 @@ export function SegmentedControl<T extends string>({
           <button
             aria-selected={isActive}
             key={option.value}
-            className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition ${
+            className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition ${
               isActive
-                ? "bg-surface-4 text-text shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]"
+                ? "bg-surface-4 text-text"
                 : "text-muted hover:text-text"
             }`}
             onClick={() => onChange(option.value)}
@@ -237,7 +237,7 @@ export function EmptyState({
 }
 
 export const fieldClass =
-  "w-full rounded-xl border border-line-strong bg-surface-1 px-3.5 text-[15px] text-text outline-none transition placeholder:text-faint hover:border-[#3a4759] focus:border-accent focus:ring-4 focus:ring-accent/15 md:text-sm";
+  "w-full rounded-field border border-line-strong bg-surface-1 px-3.5 text-[15px] text-text outline-none transition placeholder:text-faint hover:border-faint/70 focus:border-accent focus:ring-4 focus:ring-accent/15 md:text-sm";
 
 export function FieldLabel({
   children,
@@ -330,7 +330,7 @@ export function PasswordInput({
         />
         <button
           aria-label={isVisible ? "Сховати пароль" : "Показати пароль"}
-          className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:text-text"
+          className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:text-text"
           onClick={(event) => {
             event.preventDefault();
             setIsVisible((current) => !current);
@@ -393,7 +393,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium leading-5 ${classes[tone]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium leading-5 ${classes[tone]}`}
     >
       {children}
     </span>
@@ -413,7 +413,7 @@ export function MiniStat({
 }) {
   return (
     <div
-      className={`rounded-xl border border-line bg-surface-1 px-3.5 py-3 ${className}`}
+      className={`rounded-field border border-line bg-surface-1 px-3.5 py-3 ${className}`}
       title={hint}
     >
       <p className="text-xl font-semibold tracking-tight">{value}</p>
@@ -462,7 +462,7 @@ export function PageHeader({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {/* Phones and tablets show the section title in the top bar already. */}
-        <h1 className="text-[28px] font-semibold tracking-tight max-lg:sr-only">{title}</h1>
+        <h1 className="font-display text-[26px] font-semibold tracking-tight max-lg:sr-only">{title}</h1>
         {description ? <p className="text-sm leading-6 text-muted lg:mt-1">{description}</p> : null}
       </div>
       {action ? <div className="flex shrink-0 gap-2">{action}</div> : null}
@@ -514,7 +514,7 @@ export function Dialog({
         type="button"
       />
       <div
-        className={`animate-sheet relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface-2 shadow-[0_30px_90px_rgba(0,0,0,0.6)] sm:max-h-[88svh] sm:rounded-3xl ${width}`}
+        className={`animate-sheet relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-card border border-line-strong bg-surface-2 shadow-[0_30px_90px_rgba(0,0,0,0.6)] sm:max-h-[88svh] sm:rounded-card ${width}`}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" />
         {children}
@@ -540,7 +540,7 @@ export function DialogHeader({
       </div>
       <button
         aria-label="Закрити"
-        className="-mr-1 grid size-9 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-3 hover:text-text"
+        className="-mr-1 grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text"
         onClick={onClose}
         type="button"
       >

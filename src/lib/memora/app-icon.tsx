@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { logo } from "./brand";
 
 /**
  * The app icon as a PNG at any size. "maskable" fills the whole square and keeps
@@ -7,7 +8,7 @@ import { ImageResponse } from "next/og";
  */
 export function appIconResponse(size: number, variant: "any" | "maskable" | "apple") {
   const glyph = Math.round(size * (variant === "maskable" ? 0.5 : 0.66));
-  const radius = variant === "any" ? Math.round(size * 0.22) : 0;
+  const radius = variant === "any" ? Math.round(size * logo.radius) : 0;
 
   return new ImageResponse(
     (
@@ -19,19 +20,19 @@ export function appIconResponse(size: number, variant: "any" | "maskable" | "app
           alignItems: "center",
           justifyContent: "center",
           borderRadius: radius,
-          background: "linear-gradient(135deg, #6cf0d6 0%, #9b8cff 100%)",
+          background: logo.tile,
         }}
       >
         <svg width={glyph} height={glyph} viewBox="0 0 32 32">
           <path
-            d="M9 22.5V11.9c0-.9 1.1-1.4 1.8-.7L16 16.7l5.2-5.5c.7-.7 1.8-.2 1.8.7v10.6"
+            d={logo.path}
             fill="none"
-            stroke="#03120f"
-            strokeWidth="2.7"
+            stroke={logo.glyph}
+            strokeWidth={logo.strokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="16" cy="8.3" r="1.8" fill="#03120f" />
+          <circle cx={logo.dot.cx} cy={logo.dot.cy} r={logo.dot.r} fill={logo.glyph} />
         </svg>
       </div>
     ),

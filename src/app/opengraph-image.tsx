@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { brand, logo } from "@/lib/memora/brand";
 
 // Link preview for the landing (Telegram, Facebook, etc.). Rendered once at build,
 // with fonts from the repo (assets/fonts) so the build never depends on the network.
@@ -10,7 +11,7 @@ export const contentType = "image/png";
 
 const title = "Слова, які ти скажеш, а не лише впізнаєш";
 const subtitle = "Тренажер англійських слів на десять хвилин на день";
-const back = ["#f6b54f", "#a99cff"];
+const back = [brand.amber, brand.violet];
 
 function font(file: string) {
   return readFile(path.join(process.cwd(), "assets/fonts", file));
@@ -34,8 +35,8 @@ export default async function OpenGraphImage() {
           gap: 56,
           padding: "0 72px",
           fontFamily: "Geist",
-          color: "#edf2f9",
-          background: "#06080c",
+          color: brand.text,
+          background: brand.ink,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
@@ -44,26 +45,26 @@ export default async function OpenGraphImage() {
               style={{
                 width: 56,
                 height: 56,
-                borderRadius: 16,
+                borderRadius: Math.round(56 * logo.radius),
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "linear-gradient(135deg, #6cf0d6 0%, #9b8cff 100%)",
+                background: logo.tile,
               }}
             >
               <svg width={38} height={38} viewBox="0 0 32 32">
                 <path
-                  d="M9 22.5V11.9c0-.9 1.1-1.4 1.8-.7L16 16.7l5.2-5.5c.7-.7 1.8-.2 1.8.7v10.6"
+                  d={logo.path}
                   fill="none"
-                  stroke="#03120f"
-                  strokeWidth="2.7"
+                  stroke={logo.glyph}
+                  strokeWidth={logo.strokeWidth}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="16" cy="8.3" r="1.8" fill="#03120f" />
+                <circle cx={logo.dot.cx} cy={logo.dot.cy} r={logo.dot.r} fill={logo.glyph} />
               </svg>
             </div>
-            <span style={{ fontSize: 34, fontWeight: 600 }}>Memora</span>
+            <span style={{ fontFamily: "Unbounded", fontSize: 32 }}>Memora</span>
           </div>
           <div
             style={{
@@ -77,7 +78,7 @@ export default async function OpenGraphImage() {
           >
             {title}
           </div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 26, fontWeight: 400, color: "#b9c4d2", maxWidth: 440 }}>{subtitle}</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 26, fontWeight: 400, color: brand.text2, maxWidth: 440 }}>{subtitle}</div>
         </div>
 
         <div style={{ display: "flex", position: "relative", width: 380, height: 440 }}>
@@ -106,8 +107,8 @@ export default async function OpenGraphImage() {
               display: "flex",
               flexDirection: "column",
               borderRadius: 36,
-              background: "#3ee0bf",
-              color: "#06080c",
+              background: brand.accent,
+              color: brand.ink,
               padding: 32,
             }}
           >

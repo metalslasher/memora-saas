@@ -29,7 +29,7 @@ export function BetaScreen({ email }: { email: string | null }) {
     <main className="grid min-h-svh place-items-center bg-ink px-6 text-text">
       <div className="max-w-sm text-center">
         <LogoMark className="mx-auto size-12" />
-        <h1 className="mt-5 text-xl font-semibold tracking-tight">Закрита бета</h1>
+        <h1 className="font-display mt-5 text-xl font-semibold tracking-tight">Закрита бета</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
           {email ? (
             <>
