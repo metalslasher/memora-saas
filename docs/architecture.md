@@ -1,11 +1,12 @@
 # Memora — архітектура (поточний стан коду)
 
-Оновлено: 2026-11-25, пачка 9 (хардненінг: CI, db-check, моніторинг помилок, nonce-CSP). Цільовий продукт описано в
+Оновлено: 2026-12-03, пачка 12 (квота письма/говоріння в лічильниках, атомарна оцінка, глибокий частотний список,
+тест узгодженості SQL↔TS); до того — пачки 9 (хардненінг) і 10 (анімації). Цільовий продукт описано в
 `product.md`, план робіт — у `roadmap.md`.
 
 ## Стек
 Next.js 16 (App Router, server components, server actions) · React 19 · TypeScript ·
-Tailwind v4 · Supabase (Auth + Postgres + RLS) · `ts-fsrs` 5.x · Vitest · Playwright
+Tailwind v4 · Supabase (Auth + Postgres + RLS) · `ts-fsrs` 6 · Vitest · Playwright
 (smoke). Хостинг: Vercel Hobby (`main` = прод, гілки = preview). Supabase Free,
 project `whqfpktgwwctqhqvsoqm`. Preview і прод ділять одну БД.
 
@@ -105,12 +106,13 @@ Supabase (з `NEXT_PUBLIC_SUPABASE_URL`); `media-src` ще `data:`/`blob:` (ро
 | `ai_usage` | Облік кожного платного AI-виклику: feature, provider, model, токени, символи/секунди аудіо, `cost_usd`, `status` (pending → ok/failed). Користувач читає свої рядки, пише лише service role. `user_id` при видаленні акаунта → null (витрати лишаються в місяці) |
 | `allowed_emails` | Allowlist закритої бети |
 
-SQL-функції (security invoker, RLS діє): `get_practice_overview` (лічильники для шапки),
-`get_practice_cards` (повторення на сьогодні з урахуванням «одне слово — одна картка на
-день» + кандидати в нові слова; порядок і темп рахує TS). Старі `get_practice_summary`,
-`get_practice_queue` і колонки `profiles.settings`, `cards.elapsed_days` видаляє
-`20261120100000_practice_engine_cleanup` (застосовується після merge пачки 2). Також: `get_streak`, `get_progress_stats`
-(усе для екрана прогресу одним запитом), `restore_words_backup` (атомарне відновлення).
+SQL-функції (security invoker, RLS діє): `get_practice_overview(p_tz, p_sentence_left, p_speaking_left)` (лічильники
+для шапки, темпу, цілі), `count_due_words` (скільки слів сесія реально покаже на повторення: письмо/говоріння — лише в
+межах залишку квоти, найпростроченіші; дзеркало `limitProductionCards` + `buildPracticeQueue`; ним же рахує
+`get_reminder_candidates`), `get_practice_cards` (повторення на сьогодні з урахуванням «одне слово — одна картка на
+день» + кандидати в нові слова; порядок і темп рахує TS), `record_review` / `undo_review` (оцінка і її скасування —
+одна транзакція; оцінка ідемпотентна за `review_logs.client_key`), `get_progress_stats` (усе для екрана прогресу
+одним запитом), `restore_words_backup` (атомарне відновлення).
 
 Міграція `20261123100000_ai_layer`: `ai_usage`, функції `ai_month_spend()` і `ai_reserve(...)`
 (лише service role; advisory lock — паралельні виклики не перевищать бюджет), колонки
@@ -130,23 +132,33 @@ SQL-функції (security invoker, RLS діє): `get_practice_overview` (лі
 `profiles.reminders_enabled/reminder_start/reminder_end/last_reminder_day`, функції `get_day_activity(p_tz)`, `save_push_subscription`
 (security definer: переносить пристрій на поточний акаунт), `get_reminder_candidates` (лише service role), розширення `pg_cron` і
 `pg_net`, завдання `memora-reminders` (щогодини, `net.http_post` на `/api/cron/reminders`, секрет — у Vault `cron_secret`).
-Старі `get_streak` і `get_progress_stats.streak` більше не використовуються кодом (cleanup-міграція після merge).
+(`get_streak` видалено міграцією `habit_cleanup`; серія рахується в TS з `goal_days`.)
+
+Міграція `20261203100000_due_quota_atomic_review` (пачка 12, додавальна): `count_due_words`, перевантаження
+`get_practice_overview(text, int, int)` і `get_reminder_candidates(timestamptz, bool, bool)` (квота в нагадуваннях
+рахується в SQL — дзеркало `dailyProductionQuota`), `review_logs.client_key` (унікальний на користувача),
+`record_review`, `undo_review`, `drop column lexicon.audio_url`. `20261203110000_batch12_cleanup` (після merge)
+видаляє старі однопараметрові перевантаження. `20261203120000_deep_frequency_list` — список `frequency` у `lexicon_lists`.
 
 Типи БД генеруються: `supabase gen types typescript --linked > src/lib/supabase/database.types.ts`.
 
 ## Шар коду
 - `lib/memora/data/*` — читання/запис по фічах (words, practice, progress, profile, backup).
 - `lib/memora/actions/*` — server actions (`"use server"`): words, practice
-  (`gradeCardAction`, `undoReviewAction`, …), account. Повертають лише змінене.
+  (`gradeCardAction` з `clientKey`, `undoReviewAction`, `loadPracticeAction(extraNew, extraProduction)`, …), account
+  (увімкнення «Говоріння» відкриває `speaking` для слів, де `sentence` у Review). Повертають лише змінене.
 - `lib/memora/card-render.ts` — текст картки (питання/відповідь) з `content` + `kind`;
   `cloze.ts` — речення з пропуском із прикладу слова.
 - `lib/memora/exercise-unlock.ts` — поступове відкриття вправ (recognition → recall →
-  cloze/listening → sentence, коли recall у Review з інтервалом ≥ 7 днів → speaking після sentence у Review).
+  cloze/listening → sentence, коли recall у Review з інтервалом ≥ 7 днів → speaking після sentence у Review,
+  лише коли «Говоріння» ввімкнене).
 - `lib/memora/production.ts` — «Своє речення» / «Скажи вголос» (чиста логіка): денна квота з хвилин на день,
-  відбір карток у межах квоти, оцінка з фідбеку (wrong → Again, помилки → Hard, інакше Good; Easy — ніколи),
+  `productionLeft` (квота + extra «Ще N речень», не більше `MAX_PRODUCTION_PER_DAY` = 14, мінус використане за добу),
+  відбір карток у межах квоти (найпростроченіші, далі id — як у SQL), `moreProductionCount` (скільки додасть «Ще»), оцінка з фідбеку (wrong → Again, помилки → Hard, інакше Good; Easy — ніколи),
   «слово розпізнано» в транскрипті (словоформи), ідеї для речення (без AI).
-- `lib/memora/data/production.ts` — скільки таких вправ ще можна сьогодні (квота мінус `ai_usage` за 24 год;
-  0, якщо AI вимкнений чи бюджет вичерпано; говоріння — 0, якщо вимкнене). Викликається з `getPracticeSession`.
+- `lib/memora/data/production.ts` — `getProductionState`: квота, використане за 24 год (`ai_usage`) і які види
+  взагалі можливі (жоден, якщо AI вимкнений чи бюджет вичерпано; без говоріння, якщо вимкнене). Викликається з
+  `getPracticeSummary` (залишок квоти йде в `get_practice_overview`) і `getPracticeSession`.
 - `lib/memora/actions/production.ts` — `checkSentenceAction`, `checkSpeechAction` (FormData з аудіо, ≤ 900 КБ):
   слово береться з БД за карткою, ліміт/бюджет повертається як `status: "blocked"` з повідомленням.
 - `lib/memora/pace.ts` — хвилини на день → кількість нових слів (формула в коментарі).
@@ -173,7 +185,8 @@ SQL-функції (security invoker, RLS діє): `get_practice_overview` (лі
   значень, формула оцінки (коментар у файлі), повторне оцінювання на сервері з відповідей (`rebuildTest`).
   `vocab-test-pool.ts` — пул слів (10 діапазонів, згенеровано `scripts/build-program.ts`, вичитано вручну).
 - `lib/memora/program.ts` — правила програми: стартова позиція, скільки слів доливати (`feedNeed`), відбір
-  (`planFeed`: ⅓ з цілей, решта NGSL), «знайоме» слово, калібрування за першими повтореннями.
+  (`planFeed`: ⅓ з цілей, решта — ядро: NGSL, а для словника ≥ 3 000 — через одне слово з глибокого списку
+  `frequency` від knownRank + 1), «знайоме» слово, калібрування за першими повтореннями.
 - `lib/memora/data/program.ts` — `runDailyFeed`: калібрування → кандидати (RPC) → AI-заповнення лише відсутніх
   у `lexicon` (фіча `program`) → вставка слів; після відповіді (`after()`) готує слова на завтра.
   Викликається на `/app` (лише після онбордингу) і в кінці онбордингу (`actions/program.ts`).
@@ -218,13 +231,18 @@ SQL-функції (security invoker, RLS діє): `get_practice_overview` (лі
   імпорт у `lexicon` + `lexicon_lists`; після зміни файлів у `data/lexicon` — запустити ще раз).
 
 ## Тести й перевірки
-- `pnpm test` — Vitest, чиста логіка й AI-провайдери на моках (209 тестів).
+- `pnpm test` — Vitest, чиста логіка й AI-провайдери на моках (216 тестів).
+- `pnpm queue-check` — узгодженість SQL-лічильників із TS-чергою на тестовому акаунті (`scripts/queue-consistency.mts`):
+  стирає слова тестового акаунта, засіває сценарії (говоріння вимкнене + 100 дозрілих слів, змішаний, говоріння
+  ввімкнене), звіряє `due_words` з тим, що видасть черга, і кількість у пуші; перевіряє ідемпотентну оцінку й undo.
+  Після нього — `pnpm test-user` перед smoke.
 - `pnpm db-check` — перевірка залежностей у спільній БД після кожної міграції (див. нижче). `pnpm errors` — останні помилки з `error_reports`.
 - `pnpm lighthouse` — Lighthouse mobile для лендінгу (гість) і екранів кабінету (cookie з тестового акаунта); потрібен Chrome і мережа (`npx lighthouse@12`).
 - `node --env-file=.env.local scripts/push-check.mjs` — справжній пуш: Chrome із постійним профілем (у «одноразових» контекстах Playwright
   Chrome відмовляє в підписці), тестовий акаунт підписується в Профілі, маршрут із `CRON_SECRET` шле пуш, перевіряється сповіщення й
   ідемпотентність. Після `pnpm test-user`, на production-збірці (SW реєструється лише там).
-- `pnpm smoke` — Playwright, повний сценарій від імені тестового користувача
+- `pnpm smoke` — Playwright (headless), повний сценарій від імені тестового користувача; сервер — prod-збірка через
+  `node node_modules/next/dist/bin/next start` (`pnpm start` на Windows під Node 24 падав посеред прогону)
   (`pnpm test-user` створює/скидає `memora.e2e@example.com`, скидає онбординг і засіває 6 слів так, що в
   черзі є по картці кожного типу вправи — smoke проходить усі 6 на телефонному екрані (своє речення й «вголос» —
   з реальним AI, ≈ $0.0007 за прогін; мікрофон — фейковий пристрій Chromium, на Windows він «говорить» речення
@@ -278,17 +296,17 @@ Supabase CLI (залогінений, проєкт прив'язаний):
   відкалібрувати на реальних `review_logs`.
 - Кеш збагачення — за словником (lemma): перший контекст визначає порядок значень для всіх.
   Форма слова («running») не кешується окремо від словникової («run»).
-- Програма дає слова лише з NGSL (2 809), NGSL-Spoken, BSL і тематичних добірок; для рівня вище ~4–5 тис.
-  слів NGSL — уже активна практика знайомих слів (поглиблення списками 3k+ — пізніше).
+- Глибокий частотний список — до 12 000-го слова; для словника понад ~12 тис. нових слів програма вже не дасть
+  (лишаються свої слова й «З тексту»). Пропорція NGSL / `frequency` 50/50 — експеримент.
 - Константи калібрування й частка ⅓ тематичних слів — експеримент (`program.ts`).
-- `lexicon.audio_url` не використовується (аудіо адресується хешем тексту) — кандидат у cleanup.
-- Квота письма/говоріння (`dailyProductionQuota`) і поріг відкриття (7 днів) — евристика; «слово розпізнано» —
+- Квота письма/говоріння (`dailyProductionQuota`), крок «Ще N речень» (3) і поріг відкриття (7 днів) — евристика;
+  частина квоти може «згоріти» на картці слова, яке сьогодні покаже іншу вправу (так само в SQL і TS); «слово розпізнано» —
   лише проксі вимови (експеримент), не оцінка вимови.
 - `pnpm test-user` відв'язує (`user_id → null`) записи `ai_usage` тестового акаунта для письма/говоріння,
   щоб звільнити денну квоту; гроші лишаються в місяці.
 - Нагадування: надходять на початку вікна (перша година вікна, коли ціль не виконано), не в «найкращу» годину; Vercel Hobby cron раз на
   добу замало для вікон — тому `pg_cron` у Supabase. Cron викликає лише прод-URL; preview нагадувань не шле.
-- «Черга порожня» для цілі враховує всі картки в черзі, зокрема «Своє речення»/«вголос»: без AI чи мікрофона такі картки лишаються
-  в черзі, і ціль тоді виконується хвилинами.
+- «Черга порожня» для цілі не враховує письмо/говоріння понад квоту чи без AI. Без мікрофона картки «вголос» (у межах
+  квоти) сервер усе ж рахує — тоді ціль виконується хвилинами. Сесії понад 300 повторень SQL віддає лише 300 найстаріших.
 - Серія: дні до пачки 7 зараховано за старим правилом (будь-яке повторення) — міграцією (`reason = 'history'`).
 - Gemini 3.x подорожчає вдвічі з 2027-01-01 (нас не стосується, поки за замовчуванням OpenAI).

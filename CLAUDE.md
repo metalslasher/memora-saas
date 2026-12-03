@@ -43,10 +43,11 @@ Memora — веб-тренажер англійської для україно�
   Supabase Free (засинає після ~7 днів без запитів).
 - Supabase project id: `whqfpktgwwctqhqvsoqm` (див. розділ «Supabase і Vercel»).
 - Залежності ставити через `npx pnpm@11.7.0 …` (глобально стоїть pnpm 9).
-- Команди: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm smoke`, `pnpm test-user`, `pnpm db-check`, `pnpm errors`, `pnpm lighthouse`.
+- Команди: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm smoke`, `pnpm test-user`, `pnpm db-check`, `pnpm queue-check`, `pnpm errors`, `pnpm lighthouse`.
   Локальний dev: `pnpm dev` (у `pnpm-workspace.yaml` має бути `packages: ["."]`,
   інакше pnpm 9 падає з «packages field missing»). Тестовий акаунт:
-  `pnpm test-user`; smoke: `pnpm smoke` (див. docs/architecture.md).
+  `pnpm test-user`; smoke: `pnpm smoke` проти `node node_modules/next/dist/bin/next start` (див. docs/architecture.md).
+  `pnpm queue-check` — SQL-лічильники проти TS-черги на тестовому акаунті (після змін черги/квот/SQL; потім `pnpm test-user`).
   Справжній пуш: `node --env-file=.env.local scripts/push-check.mjs` (після `pnpm test-user`, на `pnpm start`; відкриває вікно Chrome).
   Нагадування: Vercel env `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`; щогодини маршрут `/api/cron/reminders`
   викликає Supabase `pg_cron` (секрет у Vault `cron_secret`).
