@@ -567,37 +567,19 @@ export type Database = {
           word_reviewed_at: string
         }[]
       }
-      get_practice_overview:
-        | {
-            Args: { p_tz: string }
-            Returns: {
-              active_cards: number
-              daily_minutes: number
-              day_start: string
-              due_words: number
-              new_ready: number
-              new_today: number
-              next_due_at: string
-              reviews_today: number
-            }[]
-          }
-        | {
-            Args: {
-              p_sentence_left: number
-              p_speaking_left: number
-              p_tz: string
-            }
-            Returns: {
-              active_cards: number
-              daily_minutes: number
-              day_start: string
-              due_words: number
-              new_ready: number
-              new_today: number
-              next_due_at: string
-              reviews_today: number
-            }[]
-          }
+      get_practice_overview: {
+        Args: { p_sentence_left: number; p_speaking_left: number; p_tz: string }
+        Returns: {
+          active_cards: number
+          daily_minutes: number
+          day_start: string
+          due_words: number
+          new_ready: number
+          new_today: number
+          next_due_at: string
+          reviews_today: number
+        }[]
+      }
       get_program_calibration: {
         Args: { p_since: string }
         Returns: {
@@ -618,39 +600,24 @@ export type Database = {
         }[]
       }
       get_progress_stats: { Args: { p_tz: string }; Returns: Json }
-      get_reminder_candidates:
-        | {
-            Args: { p_now?: string }
-            Returns: {
-              daily_minutes: number
-              due_words: number
-              last_reminder_day: string
-              met_days: string[]
-              new_ready: number
-              reminder_end: number
-              reminder_start: number
-              timezone: string
-              user_id: string
-            }[]
-          }
-        | {
-            Args: {
-              p_now: string
-              p_sentence_available: boolean
-              p_speaking_available: boolean
-            }
-            Returns: {
-              daily_minutes: number
-              due_words: number
-              last_reminder_day: string
-              met_days: string[]
-              new_ready: number
-              reminder_end: number
-              reminder_start: number
-              timezone: string
-              user_id: string
-            }[]
-          }
+      get_reminder_candidates: {
+        Args: {
+          p_now: string
+          p_sentence_available: boolean
+          p_speaking_available: boolean
+        }
+        Returns: {
+          daily_minutes: number
+          due_words: number
+          last_reminder_day: string
+          met_days: string[]
+          new_ready: number
+          reminder_end: number
+          reminder_start: number
+          timezone: string
+          user_id: string
+        }[]
+      }
       is_current_user_allowed: {
         Args: Record<PropertyKey, never>
         Returns: boolean
