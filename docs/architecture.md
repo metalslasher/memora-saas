@@ -38,12 +38,30 @@ project `whqfpktgwwctqhqvsoqm`. Preview і прод ділять одну БД.
 (`data-page-loading`), і ховає миттєво, коли сторінка дострімилась; після цього компонент знімається. Власної анімації запуску немає. Анімації — класи в
 `globals.css` (лише transform/opacity): `animate-card|rise|fade|sheet|pop|reveal`, показ відповіді — `reveal-panel`,
 `reveal-line`, `reveal-flip`, `reveal-item` (затримка через `--d`), `reveal-pop`; `prefers-reduced-motion` — без руху.
+`fill-mobile` (до 1024 px) — колонка заввишки з екран між верхньою панеллю й нижніми вкладками: головна картка екрана
+(онбординг, практика, кінець сесії) росте, а її кнопки стоять унизу, під великим пальцем.
+Часовий пояс: оболонка зберігає пояс браузера, лише поки `profiles.timezone_auto` = true (і сервер оновлює лише за цієї умови);
+у Профілі «Часовий пояс» — «Автоматично» або конкретний пояс (`lib/memora/timezone.ts` — список і підписи «Kyiv, UTC+2»).
+
+## Айдентика (одна система для лендінгу й кабінету)
+- Токени — лише в `src/app/globals.css` (`:root` + `@theme`): поверхні `ink`/`surface-1..4`, текст, м'ятний `accent` (бренд і головна
+  дія), `amber`/`violet`/`coral`/`danger(-strong)`; тони вправ `tone-recognize|recall|listen|speak` (бурштин, м'ята, фіалка, корал) —
+  однакові на колоді лендінгу й на картках практики (крапка біля назви вправи й лінія згори картки). Радіуси: `rounded-card` (24 px —
+  картки й панелі), `rounded-field` (16 px — поля, плитки), кнопки й чипи — круглі (`button-class.ts`). Тіні лише в того, що «літає»
+  (колода, діалоги, тости); декоративних сяйв і градієнтів немає.
+- Шрифти (`app/layout.tsx`, `next/font`): Unbounded 600 (`font-display`: заголовки, слово на картці, великі числа, назва Memora),
+  Geist — решта.
+- Логотип — м'ятна плитка з чорнильною «M» під крапкою: `components/memora/brand.tsx` (`LogoMark`, `LogoGlyph`, `Wordmark`).
+- Там, де CSS-змінних нема (іконки PWA `lib/memora/app-icon.tsx`, `apple-icon`, OG-картинка, маніфест, колір теми), значення
+  беруться з `lib/memora/brand.ts`; `brand.test.ts` звіряє їх із `globals.css` і статичним `icon.svg`.
 
 ## Лендінг
 Статична сторінка (`force-static`, рендер під час збірки), компоненти в `components/memora/landing/`:
-- `landing.tsx` — усі секції (шапка, перший екран з колодою, шлях слова, три тези, заклик, футер); тексти описують лише те,
-  що працює (звірено з `docs/product.md`). Інтервали в тезі «Вчасно» — справжній планувальник (`scheduler.ts`, FSRS-6) на слові з
-  оцінками «Добре», рахуються під час збірки. Заголовки — Unbounded (`next/font` у `app/page.tsx`, змінна `--font-display`).
+- `landing.tsx` — усі секції (закріплена шапка, перший екран з колодою, шлях слова, чотири тези, заклик, футер); тексти описують
+  лише те, що працює (звірено з `docs/product.md`). Інтервали в тезі «Вчасно» — справжній планувальник (`scheduler.ts`, FSRS-6) на
+  слові з оцінками «Добре», рахуються під час збірки. Шлях слова — вертикальна доріжка: одне слово (figure out) через шість вправ.
+  Шапка й доріжка рухаються CSS-анімацією, прив'язаною до скролу (`landing.css`: шапка з прозорої стає суцільною, лінія
+  доріжки «проростає», етапи світлішають); без підтримки або з `prefers-reduced-motion` — статичні (шапка суцільна, доріжка намальована).
 - `deck.tsx` (острівець) — колода карток-вправ, що грає сама: друкує відповідь, «перевіряє», гортає; один таймер, пауза поза
   екраном (IntersectionObserver) і у фоновій вкладці; з `prefers-reduced-motion` стоїть на готовій картці; крапки — кнопки.
   Сценарій і вердикти — `deck-script.ts`, вердикти закріплені тестом на справжніх `checkAnswer`/`autoGrade`. Рух — `landing.css`.
@@ -96,7 +114,7 @@ Supabase (з `NEXT_PUBLIC_SUPABASE_URL`); `media-src` ще `data:`/`blob:` (ро
 
 | Таблиця | Призначення |
 |---|---|
-| `profiles` | `daily_minutes`, `speaking_enabled` (перемикач «Говоріння»), `goals` (general/work/travel/talk), `level_estimate` (результат тесту рівня, jsonb), `onboarded_at` (онбординг пройдено — лише тоді працює автоподача), `known_rank`/`program_rank` (позиція програми), `calibrated_at`, `timezone` |
+| `profiles` | `daily_minutes`, `speaking_enabled` (перемикач «Говоріння»), `goals` (general/work/travel/talk), `level_estimate` (результат тесту рівня, jsonb), `onboarded_at` (онбординг пройдено — лише тоді працює автоподача), `known_rank`/`program_rank` (позиція програми), `calibrated_at`, `timezone`, `timezone_auto` (true — пояс з браузера; false — обраний у Профілі) |
 | `lexicon` | Спільний словник: частотні списки (`frequency_rank` — ранг у загальній частотності NGSL 31K, `source_list` — перший список слова, `part_of_speech` = '' — ключ кешу) + AI-контент. Читають усі з allowlist, пише лише service role |
 | `lexicon_lists` | Належність слова до списку програми з рангом у ньому: `ngsl`, `ngsl_spoken`, `bsl`, `theme_work`, `theme_travel`, `theme_talk` (одне слово може бути в кількох) |
 | `user_words` | Слово в бібліотеці: `lemma`, `source` (program/manual/text/import), `status`, `content` jsonb, `lexicon_id`, `assumed_known` (тест зарахував як знайоме → стартує з recall) |
@@ -232,7 +250,7 @@ SQL-функції (security invoker, RLS діє): `get_practice_overview(p_tz, 
   імпорт у `lexicon` + `lexicon_lists`; після зміни файлів у `data/lexicon` — запустити ще раз).
 
 ## Тести й перевірки
-- `pnpm test` — Vitest, чиста логіка й AI-провайдери на моках (216 тестів).
+- `pnpm test` — Vitest, чиста логіка й AI-провайдери на моках (222 тести).
 - `pnpm queue-check` — узгодженість SQL-лічильників із TS-чергою на тестовому акаунті (`scripts/queue-consistency.mts`):
   стирає слова тестового акаунта, засіває сценарії (говоріння вимкнене + 100 дозрілих слів, змішаний, говоріння
   ввімкнене), звіряє `due_words` з тим, що видасть черга, і кількість у пуші; перевіряє ідемпотентну оцінку й undo.

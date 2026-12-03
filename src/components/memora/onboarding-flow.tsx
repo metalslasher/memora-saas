@@ -364,7 +364,7 @@ export function GoalPicker({
           <button
             key={goal}
             aria-pressed={selected}
-            className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition disabled:opacity-60 ${
+            className={`flex items-start gap-2.5 rounded-field border p-3 text-left transition disabled:opacity-60 ${
               selected
                 ? "border-accent/70 bg-accent-soft text-text"
                 : "border-line-strong bg-surface-3/40 text-text-2 hover:border-accent/40"

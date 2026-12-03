@@ -13,6 +13,7 @@ describe("timezone labels", () => {
 
   it("names the city", () => {
     expect(timezoneLabel("America/Los_Angeles", winter)).toBe("Los Angeles, UTC−8");
+    expect(timezoneLabel("Europe/Kiev", winter)).toBe("Kyiv, UTC+2");
   });
 
   it("lists zones by offset and keeps the current one", () => {

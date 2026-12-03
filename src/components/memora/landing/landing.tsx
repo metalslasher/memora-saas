@@ -87,7 +87,8 @@ const En = ({ children }: { children: React.ReactNode }) => (
     {children}
   </span>
 );
-const To = () => <ArrowRight aria-label="—" className="size-3.5 shrink-0 text-faint" />;
+const To = () => <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-faint" />;
+const Hidden = ({ children }: { children: string }) => <span className="sr-only">{children}</span>;
 
 /** One word, figure out, through the six exercises: what each one asks of it. */
 const path = [
@@ -98,13 +99,16 @@ const path = [
     tone: exerciseTone.recall,
     example: (
       <En>
-        I finally <span aria-label="пропуск" className="inline-block w-14 border-b-2 border-current align-baseline opacity-50" /> it out.
+        I finally <span aria-hidden="true" className="inline-block w-14 border-b-2 border-current align-baseline opacity-50" />
+        <Hidden>…</Hidden> it out.
       </En>
     ),
   },
-  { name: "На слух", tone: exerciseTone.listen, example: <><Volume2 aria-label="звук" className="size-4 shrink-0" /><To /><En>figure out</En></> },
+  { name: "На слух", tone: exerciseTone.listen, example: <><Volume2 aria-hidden="true" className="size-4 shrink-0" />
+        <Hidden>Чуєш:</Hidden><To /><En>figure out</En></> },
   { name: "Своє речення", tone: exerciseTone.speak, example: <En>I can&apos;t figure out this map.</En> },
-  { name: "Вголос", tone: exerciseTone.speak, example: <><Mic aria-label="мікрофон" className="size-4 shrink-0" /><En>So I finally figured it out.</En></> },
+  { name: "Вголос", tone: exerciseTone.speak, example: <><Mic aria-hidden="true" className="size-4 shrink-0" />
+        <Hidden>Кажеш:</Hidden><En>So I finally figured it out.</En></> },
 ];
 
 function WordPath() {

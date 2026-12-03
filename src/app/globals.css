@@ -168,9 +168,11 @@ input[type="number"] {
   background: var(--accent);
 }
 
-/* Bottom padding that clears the mobile tab bar and the iOS home indicator. */
-.pb-safe-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+/* Bottom padding that clears the mobile tab bar and the iOS home indicator (no tab bar on desktop). */
+@media (max-width: 63.99rem) {
+  .pb-safe-nav {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /*

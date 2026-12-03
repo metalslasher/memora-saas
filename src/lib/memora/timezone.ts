@@ -13,7 +13,8 @@ export function utcOffsetLabel(timeZone: string, now = new Date()) {
 
 /** "Europe/Kyiv" → "Kyiv, UTC+2" (city as IANA names it, region dropped). */
 export function timezoneLabel(timeZone: string, now = new Date()) {
-  const city = (timeZone.split("/").pop() ?? timeZone).replaceAll("_", " ");
+  // Browsers still list Kyiv by its old IANA spelling.
+  const city = (timeZone.split("/").pop() ?? timeZone).replaceAll("_", " ").replace(/^Kiev$/, "Kyiv");
   return `${city}, ${utcOffsetLabel(timeZone, now)}`;
 }
 
