@@ -128,7 +128,7 @@ export function SpeakButton({
   return (
     <button
       aria-label={label}
-      className={`inline-grid size-9 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-3 hover:text-accent ${className}`}
+      className={`inline-grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-accent ${className}`}
       onClick={(event) => {
         event.stopPropagation();
         void playEnglish(text, { cloud });

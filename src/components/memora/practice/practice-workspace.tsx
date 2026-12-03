@@ -85,7 +85,7 @@ function TestOffer() {
       </Link>
       <button
         aria-label="Сховати пропозицію"
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text"
         onClick={() => {
           window.localStorage.setItem(testOfferKey, "1");
           setVisible(false);
@@ -202,7 +202,7 @@ function SessionProgress({ practice }: { practice: PracticeSession }) {
       </span>
       <button
         aria-label="Скасувати останню оцінку"
-        className="-mr-2 grid size-10 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text disabled:pointer-events-none disabled:opacity-30"
+        className="-mr-2 grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text disabled:pointer-events-none disabled:opacity-30"
         disabled={!practice.canUndo}
         onClick={practice.undo}
         title="Скасувати останню оцінку (Z)"

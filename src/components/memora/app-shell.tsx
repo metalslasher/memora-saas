@@ -194,7 +194,7 @@ function Sidebar({
             </Link>
             <button
               aria-label={toggleLabel}
-              className="grid size-9 place-items-center rounded-lg text-faint transition hover:bg-surface-3 hover:text-text"
+              className="grid size-9 place-items-center rounded-full text-faint transition hover:bg-surface-3 hover:text-text"
               onClick={onToggleCollapsed}
               title={toggleLabel}
               type="button"
@@ -322,7 +322,7 @@ function StreakChip({ compact = false, streak }: { compact?: boolean; streak: St
   return (
     <div
       aria-label={label}
-      className={`flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2/80 font-mono text-sm font-semibold ${
+      className={`flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface-2/80 font-mono text-sm font-semibold ${
         compact ? "h-11 w-full" : "h-10 px-2.5"
       } ${isHot ? "text-amber" : streak.streak > 0 ? "text-accent" : "text-faint"}`}
       title={label}
@@ -341,7 +341,7 @@ function MobileTopBar({ pathname, streak }: { pathname: string; streak: StreakSu
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link className="flex min-w-0 items-center gap-2.5" href="/app">
           <LogoMark className="size-7" />
-          <span className="truncate text-[15px] font-semibold">{sectionTitle(pathname)}</span>
+          <span className="truncate font-display text-[15px] font-semibold">{sectionTitle(pathname)}</span>
         </Link>
         <div className="flex items-center gap-2">
           <InstallButton />
@@ -349,7 +349,7 @@ function MobileTopBar({ pathname, streak }: { pathname: string; streak: StreakSu
           <Link
             aria-current={isHelp ? "page" : undefined}
             aria-label="Довідка"
-            className={`grid size-10 place-items-center rounded-xl border bg-surface-2/80 transition hover:text-text ${
+            className={`grid size-10 place-items-center rounded-full border bg-surface-2/80 transition hover:text-text ${
               isHelp ? "border-accent/50 text-accent" : "border-line text-muted"
             }`}
             href="/app/help"
@@ -379,7 +379,7 @@ function InstallButton() {
 
   return (
     <button
-      className="flex h-10 items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft px-3 text-sm font-semibold text-accent transition hover:border-accent/60"
+      className="flex h-10 items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 text-sm font-semibold text-accent transition hover:border-accent/60"
       onClick={async () => {
         if ((await install()) === "dismissed") {
           window.localStorage.setItem(installDismissedKey, String(Date.now()));

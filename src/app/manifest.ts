@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { brand } from "@/lib/memora/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#06080c",
-    theme_color: "#06080c",
+    background_color: brand.ink,
+    theme_color: brand.ink,
     lang: "uk",
     categories: ["education"],
     icons: [

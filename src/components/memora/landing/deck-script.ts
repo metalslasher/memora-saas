@@ -18,10 +18,10 @@ export type DeckCard = {
 };
 
 export const exerciseTone = {
-  recognize: "bg-[#f6b54f]",
-  recall: "bg-[#3ee0bf]",
-  listen: "bg-[#a99cff]",
-  speak: "bg-[#ff8a78]",
+  recognize: "bg-tone-recognize",
+  recall: "bg-tone-recall",
+  listen: "bg-tone-listen",
+  speak: "bg-tone-speak",
 } as const;
 
 export const deckCards = [

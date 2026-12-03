@@ -101,7 +101,7 @@ export function AuthModal({
             {mode === "reset" ? (
               <button
                 aria-label="Назад до входу"
-                className="-ml-1 grid size-8 place-items-center rounded-lg text-muted transition hover:bg-surface-3 hover:text-text"
+                className="-ml-1 grid size-8 place-items-center rounded-full text-muted transition hover:bg-surface-3 hover:text-text"
                 onClick={() => changeMode("sign-in")}
                 type="button"
               >

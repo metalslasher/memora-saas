@@ -663,7 +663,7 @@ function DataPanel({ counts }: { counts: { words: number; reviews: number } }) {
       ) : null}
 
       <details className="group mt-4 rounded-xl border border-danger/20 bg-danger-soft/40">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-[#ffb4aa] [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-danger-strong [&::-webkit-details-marker]:hidden">
           <Trash2 className="size-4" />
           Скинути або видалити
         </summary>

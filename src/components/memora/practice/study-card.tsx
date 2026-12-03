@@ -20,7 +20,7 @@ const ratingOrder: ReviewRating[] = ["again", "hard", "good", "easy"];
 
 const ratingTone: Record<ReviewRating, { soft: string; solid: string }> = {
   again: {
-    soft: "border-danger/25 bg-danger-soft text-[#ffb4aa] hover:border-danger/60",
+    soft: "border-danger/25 bg-danger-soft text-danger-strong hover:border-danger/60",
     solid: "border-danger bg-danger text-white",
   },
   hard: {
@@ -326,7 +326,7 @@ export function CardTopBar({ card, kindLabel, onPause }: { card: PracticeCard; k
     <div className="flex shrink-0 items-center">
       <Link
         aria-label="Редагувати слово"
-        className="grid size-10 place-items-center rounded-xl text-faint transition hover:bg-surface-4 hover:text-text"
+        className="grid size-10 place-items-center rounded-full text-faint transition hover:bg-surface-4 hover:text-text"
         href={`/app/words/${card.userWordId}`}
         title="Редагувати слово"
       >
@@ -334,7 +334,7 @@ export function CardTopBar({ card, kindLabel, onPause }: { card: PracticeCard; k
       </Link>
       <button
         aria-label="Поставити картку на паузу"
-        className="grid size-10 place-items-center rounded-xl text-faint transition hover:bg-surface-4 hover:text-text"
+        className="grid size-10 place-items-center rounded-full text-faint transition hover:bg-surface-4 hover:text-text"
         onClick={onPause}
         title="Пауза: картка зникне з черги"
         type="button"

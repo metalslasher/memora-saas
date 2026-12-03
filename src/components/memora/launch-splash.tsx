@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LogoGlyph } from "./brand";
 
 /**
  * Continues Android's PWA launch screen without a seam: the manifest icon at
@@ -30,17 +31,7 @@ export function LaunchSplash() {
   return (
     <div ref={ref} aria-hidden="true" className="launch-splash" data-launch-splash="">
       <div className="launch-splash-icon">
-        <svg viewBox="0 0 32 32">
-          <path
-            d="M9 22.5V11.9c0-.9 1.1-1.4 1.8-.7L16 16.7l5.2-5.5c.7-.7 1.8-.2 1.8.7v10.6"
-            fill="none"
-            stroke="#03120f"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2.7"
-          />
-          <circle cx="16" cy="8.3" r="1.8" fill="#03120f" />
-        </svg>
+        <LogoGlyph />
       </div>
     </div>
   );

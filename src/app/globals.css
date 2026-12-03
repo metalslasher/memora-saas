@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Memora design tokens. The product is dark-only; every surface, line and
- * text colour comes from here so components stay consistent.
+ * Memora design tokens, shared by the landing and the app: one product, one
+ * system. Dark only. Mint is the brand and the main action; four exercise
+ * tones (recognize amber, recall mint, listen violet, speak coral) colour the
+ * landing deck and the practice cards alike. Type: Unbounded for display
+ * (headlines, headwords, big numbers, the wordmark), Geist for the rest.
+ * Radii: cards 24 px, fields 16 px, buttons and chips round. Shadows only on
+ * things that float (the deck, dialogs, toasts). Places CSS cannot reach
+ * (generated images, the manifest) read lib/memora/brand.ts; brand.test.ts
+ * keeps the two in step.
  */
 :root {
   color-scheme: dark;
@@ -22,14 +29,17 @@
 
   --accent: #3ee0bf;
   --accent-strong: #6cf0d6;
-  --accent-ink: #03120f;
+  --accent-ink: var(--ink);
   --accent-soft: rgba(62, 224, 191, 0.12);
 
-  --violet: #9b8cff;
-  --violet-soft: rgba(155, 140, 255, 0.14);
+  --violet: #a99cff;
+  --violet-soft: rgba(169, 156, 255, 0.14);
   --amber: #f6b54f;
   --amber-soft: rgba(246, 181, 79, 0.14);
+  --coral: #ff8a78;
+  --coral-soft: rgba(255, 138, 120, 0.14);
   --danger: #f2705f;
+  --danger-strong: #ffb4aa;
   --danger-soft: rgba(242, 112, 95, 0.13);
 
   --background: var(--ink);
@@ -58,11 +68,21 @@
   --color-violet-soft: var(--violet-soft);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-tone-recognize: var(--amber);
+  --color-tone-recall: var(--accent);
+  --color-tone-listen: var(--violet);
+  --color-tone-speak: var(--coral);
   --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-unbounded), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.5rem;
+  --radius-field: 1rem;
 }
 
 html {
@@ -159,12 +179,6 @@ input[type="number"] {
 
 .text-balance {
   text-wrap: balance;
-}
-
-.glow-accent {
-  background:
-    radial-gradient(60% 60% at 50% 0%, rgba(62, 224, 191, 0.16), transparent 70%),
-    radial-gradient(40% 50% at 85% 20%, rgba(155, 140, 255, 0.12), transparent 70%);
 }
 
 @keyframes rise-in {
@@ -366,7 +380,7 @@ input[type="number"] {
   width: 128px;
   height: 128px;
   border-radius: 28px;
-  background: linear-gradient(135deg, #6cf0d6 0%, #9b8cff 100%);
+  background: var(--accent);
 }
 
 .launch-splash-icon svg {
