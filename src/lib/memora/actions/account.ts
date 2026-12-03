@@ -3,7 +3,7 @@
 import { normalizeBackupDocument, type BackupDocument } from "../backup";
 import { exportBackup, exportWordsCsv, restoreBackup } from "../data/backup";
 import { requireActionContext } from "../data/context";
-import { resetProgress } from "../data/practice";
+import { resetProgress, unlockSpeakingCards } from "../data/practice";
 import { updateDailyMinutes, updateSpeakingEnabled, updateTimezone } from "../data/profile";
 import { deleteAllWords } from "../data/words";
 import { isValidTimezone, validateDailyMinutes } from "../validation";
@@ -20,12 +20,18 @@ export async function updateDailyMinutesAction(minutes: number): Promise<ActionR
   }
 }
 
-/** "Говоріння": serve the speak-aloud exercise or not. */
+/**
+ * "Говоріння": serve the speak-aloud exercise or not. While it is off no
+ * speaking cards are created; switching it on opens them for words that
+ * already earned them.
+ */
 export async function updateSpeakingAction(enabled: boolean): Promise<ActionResult<boolean>> {
   try {
     if (typeof enabled !== "boolean") throw new Error("Невідоме значення налаштування.");
     const { supabase, user } = await requireActionContext();
-    return ok(await updateSpeakingEnabled(supabase, user.id, enabled));
+    const saved = await updateSpeakingEnabled(supabase, user.id, enabled);
+    if (saved) await unlockSpeakingCards(supabase);
+    return ok(saved);
   } catch (error) {
     return fail(error);
   }

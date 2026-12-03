@@ -3,7 +3,7 @@ import { newWordAllowance } from "../pace";
 import { addDays, buildStreakSummary } from "../streak";
 import type { GoalSync, StreakSummary } from "../types";
 import { check, must, type Db } from "./db";
-import { getPracticeSummary } from "./practice";
+import { getPracticeSummary, type PracticeProfile } from "./practice";
 
 type GoalProfile = { timezone: string; dailyMinutes: number };
 
@@ -32,10 +32,10 @@ export async function getStreak(db: Db, profile: GoalProfile): Promise<StreakSum
  * goal day. `wasMet` is the client's belief: the full streak is returned only when
  * the answer differs from it, so most reviews cost no extra read.
  */
-export async function syncGoalDay(db: Db, profile: GoalProfile, wasMet: boolean): Promise<GoalSync> {
+export async function syncGoalDay(db: Db, profile: PracticeProfile, wasMet: boolean): Promise<GoalSync> {
   const [activityRows, summary] = await Promise.all([
     db.rpc("get_day_activity", { p_tz: profile.timezone }).then(must),
-    getPracticeSummary(db, profile.timezone),
+    getPracticeSummary(db, profile),
   ]);
   const activity = activityRows[0];
   const activeMs = Number(activity?.active_ms ?? 0);

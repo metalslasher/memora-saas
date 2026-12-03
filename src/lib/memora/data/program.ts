@@ -87,7 +87,7 @@ async function enrichCandidates(userId: string, words: ProgramCandidate[]) {
           const { error } = await admin
             .from("lexicon")
             .update({
-              content: result.content as unknown as Json,
+              content: result.content as unknown as NonNullable<Json>,
               enriched_at: new Date().toISOString(),
               enrich_model: "copy",
             })

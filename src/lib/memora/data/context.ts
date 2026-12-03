@@ -50,5 +50,5 @@ export async function requireActionContext() {
 /** Practice counters, shared by the /app layout (badge) and the practice page. */
 export const loadPracticeSummary = cache(async () => {
   const { supabase, profile } = await getAppContext();
-  return getPracticeSummary(supabase, profile.timezone);
+  return getPracticeSummary(supabase, profile);
 });

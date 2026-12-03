@@ -143,7 +143,7 @@ export async function enrichWords(
           lemma: lemmaKey(word.lemma),
           part_of_speech: "",
           cefr: word.cefr,
-          content: contentFromEnriched(word) as unknown as Json,
+          content: contentFromEnriched(word) as unknown as NonNullable<Json>,
           enriched_at: new Date().toISOString(),
           enrich_model: provider.model,
         },

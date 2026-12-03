@@ -58,9 +58,9 @@ export function sessionOptions(dailyMinutes: number) {
   return [...options].sort((a, b) => a - b);
 }
 
-/** Rough minutes for a number of cards (for the header estimate). */
-export function estimateMinutes(cardCount: number) {
-  return Math.max(1, Math.ceil((cardCount * REVIEW_SECONDS) / 60));
+/** Rough minutes for the queue (header estimate), with the same costs as the pace. */
+export function estimateMinutes(reviews: number, newWords = 0) {
+  return Math.max(1, Math.ceil((reviews * REVIEW_SECONDS + newWords * NEW_WORD_SECONDS) / 60));
 }
 
 /** Per-card time counted towards the session: idle time is not counted. */

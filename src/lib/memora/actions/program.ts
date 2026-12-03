@@ -51,7 +51,7 @@ export async function completeOnboardingAction(input: OnboardingInput): Promise<
       goals,
       dailyMinutes: input.dailyMinutes,
     });
-    const summary = await getPracticeSummary(supabase, profile.timezone);
+    const summary = await getPracticeSummary(supabase, profile);
     const added = await runDailyFeed(supabase, profile, summary);
     return ok({ added });
   } catch (error) {

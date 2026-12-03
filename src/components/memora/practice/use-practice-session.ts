@@ -8,9 +8,17 @@ import {
   undoReviewAction,
 } from "@/lib/memora/actions/practice";
 import { heldBackNew, MAX_COUNTED_CARD_MS, sessionOptions } from "@/lib/memora/pace";
+import { EXTRA_PRODUCTION_STEP } from "@/lib/memora/production";
 import { buildPracticeQueue, nextDueAt } from "@/lib/memora/queue";
 import { scheduleReview } from "@/lib/memora/scheduler";
-import type { CardKind, PracticeCard, PracticeSummary, ReviewRating, StoredSchedule } from "@/lib/memora/types";
+import type {
+  CardKind,
+  PracticeCard,
+  PracticeLoad,
+  PracticeSummary,
+  ReviewRating,
+  StoredSchedule,
+} from "@/lib/memora/types";
 import { useShell } from "../app-shell";
 import { formatError } from "../utils";
 
@@ -44,13 +52,16 @@ function defaultSessionMinutes(dailyMinutes: number) {
 /**
  * Client state of one practice session: the cards it holds, optimistic
  * grading (the next card appears instantly, server writes run in an ordered
- * background chain), undo, pause, skip, the session timer and "more new
- * words". `canPlayAudio` = false hides listening exercises (no speech on
+ * background chain), undo, pause, skip, the session timer, "more new
+ * words" and "more sentences" (writing/speaking beyond the daily quota once
+ * the queue is done). After midnight the counters reload, so burying and
+ * "new today" follow the new day. `canPlayAudio` = false hides listening exercises (no speech on
  * this device), `canRecord` = false hides speak-aloud (no microphone API).
  */
 export function usePracticeSession(
   initialCards: PracticeCard[],
   initialSummary: PracticeSummary,
+  initialMoreProduction: PracticeLoad["moreProduction"],
   { canPlayAudio, canRecord }: { canPlayAudio: boolean; canRecord: boolean },
 ) {
   const { showToast, setDueCount, markReviewed, applyGoal, streak } = useShell();
@@ -60,6 +71,8 @@ export function usePracticeSession(
   const [newOrder, setNewOrder] = useState(() => orderOf(initialCards));
   const [summary, setSummary] = useState(initialSummary);
   const [extraNew, setExtraNew] = useState(0);
+  const [extraProduction, setExtraProduction] = useState(0);
+  const [moreProduction, setMoreProduction] = useState(initialMoreProduction);
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [responseText, setResponseText] = useState("");
@@ -116,11 +129,11 @@ export function usePracticeSession(
     setCards((current) => current.map((card) => (card.id === cardId ? { ...card, schedule } : card)));
   }, []);
 
-  /** Re-syncs with the server after a failed write. */
+  /** Re-syncs with the server after a failed write (or a new day). */
   const reload = useCallback(
-    async (extra: number) => {
+    async (extra: number, production: number) => {
       await reviewChainRef.current.catch(() => undefined);
-      const result = await loadPracticeAction(extra);
+      const result = await loadPracticeAction(extra, production);
       if (!result.ok) {
         showToast("error", result.error);
         return;
@@ -128,10 +141,24 @@ export function usePracticeSession(
       setCards(result.data.cards);
       setNewOrder(orderOf(result.data.cards));
       setSummary(result.data.summary);
+      setMoreProduction(result.data.moreProduction);
       resetCardUi();
     },
     [resetCardUi, showToast],
   );
+
+  // A session left open past midnight: the day boundary (burying, "new today",
+  // the pace) and today's extras start over. Not while an answer is in progress.
+  const isNewDay = clock >= Date.parse(summary.dayStart) + 24 * 3_600_000;
+  const isAnswering = activeCardId !== null || responseText !== "" || revealedAfterMs !== null;
+  const dayReloadRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isNewDay || isAnswering || dayReloadRef.current === summary.dayStart) return;
+    dayReloadRef.current = summary.dayStart;
+    setExtraNew(0);
+    setExtraProduction(0);
+    void reload(0, 0);
+  }, [isAnswering, isNewDay, reload, summary.dayStart]);
 
   function reveal() {
     if (!activeCard || isRevealed) return;
@@ -162,6 +189,7 @@ export function usePracticeSession(
     resetCardUi();
 
     const token = {};
+    const clientKey = crypto.randomUUID();
     const serverLogId = reviewChainRef.current
       .catch(() => undefined)
       .then(() => gradeCardAction({
@@ -170,6 +198,7 @@ export function usePracticeSession(
           responseText: response,
           elapsedMs,
           countedMs,
+          clientKey,
           goalMet: goalMetRef.current,
         }))
       .then((result) => {
@@ -181,7 +210,7 @@ export function usePracticeSession(
       })
       .catch((error: unknown) => {
         showToast("error", `Оцінку не збережено: ${formatError(error)}`);
-        void reload(extraNew);
+        void reload(extraNew, extraProduction);
         return null;
       });
 
@@ -222,7 +251,7 @@ export function usePracticeSession(
       })
       .catch((error: unknown) => {
         showToast("error", `Не вдалося скасувати: ${formatError(error)}`);
-        void reload(extraNew);
+        void reload(extraNew, extraProduction);
       });
     reviewChainRef.current = undone;
     await undone;
@@ -265,17 +294,20 @@ export function usePracticeSession(
     });
   }
 
-  /** Adds `count` more new words beyond today's pace. */
-  async function learnMore(count: number) {
+  /** Adds cards beyond today's pace (new words) or quota (writing/speaking). */
+  async function loadMore(more: { newWords?: number; production?: number }) {
     if (isLoadingMore) return;
-    const extra = extraNew + count;
+    const extra = extraNew + (more.newWords ?? 0);
+    const production = extraProduction + (more.production ?? 0);
     setIsLoadingMore(true);
     try {
       await reviewChainRef.current.catch(() => undefined);
-      const result = await loadPracticeAction(extra);
+      const result = await loadPracticeAction(extra, production);
       if (!result.ok) throw new Error(result.error);
       setExtraNew(extra);
+      setExtraProduction(production);
       setSummary(result.data.summary);
+      setMoreProduction(result.data.moreProduction);
       const known = new Set(cards.map((card) => card.id));
       const added = result.data.cards.filter((card) => !known.has(card.id));
       setCards((current) => [...current, ...added]);
@@ -303,6 +335,8 @@ export function usePracticeSession(
     isLoadingMore,
     canUndo: lastReview !== null,
     heldBackNew: heldBackNew(summary, extraNew),
+    /** Writing/speaking cards "more sentences" would add (speaking only with a microphone). */
+    moreProduction: moreProduction.sentence + (canRecord ? moreProduction.speaking : 0),
     nextDue: nextDueAt(cards, now, summary.nextDueAt),
     /** Typing pins the card, so a queue refresh cannot swap it mid-answer. */
     setResponseText: (value: string) => {
@@ -317,7 +351,8 @@ export function usePracticeSession(
     skipKinds,
     undo: () => void undo(),
     pause: (cardId: string) => void pause(cardId),
-    learnMore: (count: number) => void learnMore(count),
+    learnMore: (count: number) => void loadMore({ newWords: count }),
+    practiceMore: () => void loadMore({ production: EXTRA_PRODUCTION_STEP }),
   };
 }
 

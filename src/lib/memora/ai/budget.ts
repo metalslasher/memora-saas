@@ -1,4 +1,5 @@
 import type { AdminDb } from "@/lib/supabase/admin";
+import { MAX_PRODUCTION_PER_DAY } from "../production";
 import type { ProviderId } from "./pricing";
 
 export type AiFeature =
@@ -27,11 +28,12 @@ export const rateLimits: Record<Exclude<AiFeature, ScriptFeature>, { perMinute: 
   tts: { perMinute: 40, perDay: 600 },
   // Daily feed: one batch request a visit at most, plus the prefetch for tomorrow.
   program: { perMinute: 4, perDay: 30 },
-  // Production exercises: the practice queue serves at most 10 a day of each
-  // kind (production.ts); the margin covers retries after a failed call.
-  sentence: { perMinute: 6, perDay: 14 },
-  speak: { perMinute: 6, perDay: 14 },
-  transcribe: { perMinute: 6, perDay: 16 },
+  // Production exercises: the daily quota (≤ 10) plus what the learner asks for
+  // after the queue is done, never past MAX_PRODUCTION_PER_DAY (production.ts);
+  // transcription has a margin for a retried recording.
+  sentence: { perMinute: 6, perDay: MAX_PRODUCTION_PER_DAY },
+  speak: { perMinute: 6, perDay: MAX_PRODUCTION_PER_DAY },
+  transcribe: { perMinute: 6, perDay: MAX_PRODUCTION_PER_DAY + 2 },
 };
 
 export type BlockReason = "budget" | "minute" | "day";

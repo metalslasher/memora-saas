@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { newWordAllowance } from "./pace";
 import {
   dailyProductionQuota,
   heardWord,
   limitProductionCards,
+  MAX_PRODUCTION_PER_DAY,
+  moreProductionCount,
+  productionLeft,
+  type ProductionState,
   ratingFromFeedback,
   sentenceIdea,
   sentenceIdeas,
 } from "./production";
 import { createStoredSchedule } from "./scheduler";
-import type { CardKind, PracticeCard } from "./types";
+import { buildPracticeQueue, isNewWordCard } from "./queue";
+import type { CardKind, PracticeCard, PracticeSummary } from "./types";
 
 const card = (id: string, kind: CardKind): PracticeCard => ({
   id,
@@ -41,6 +47,80 @@ describe("production exercises", () => {
     ];
     expect(limitProductionCards(cards, { sentence: 1, speaking: 0 }).map((item) => item.id)).toEqual(["a", "b", "f"]);
     expect(limitProductionCards(cards, { sentence: 5, speaking: 5 })).toHaveLength(6);
+  });
+
+  it("keeps the most overdue production cards, ties by id", () => {
+    const due = (id: string, kind: CardKind, iso: string): PracticeCard => ({
+      ...card(id, kind),
+      schedule: { ...createStoredSchedule(), due: iso },
+    });
+    const cards = [
+      due("z", "sentence", "2026-12-03T10:00:00Z"),
+      due("b", "sentence", "2026-12-01T10:00:00Z"),
+      due("a", "sentence", "2026-12-03T10:00:00Z"),
+    ];
+    expect(limitProductionCards(cards, { sentence: 2, speaking: 0 }).map((item) => item.id)).toEqual(["b", "a"]);
+  });
+
+  const state = (overrides: Partial<ProductionState> = {}): ProductionState => ({
+    quota: 3,
+    used: { sentence: 0, speaking: 0 },
+    enabled: { sentence: true, speaking: true },
+    ...overrides,
+  });
+
+  it("allows the quota minus today's use, extra beyond it up to the daily ceiling", () => {
+    expect(productionLeft(state())).toEqual({ sentence: 3, speaking: 3 });
+    expect(productionLeft(state({ used: { sentence: 2, speaking: 5 } }))).toEqual({ sentence: 1, speaking: 0 });
+    expect(productionLeft(state({ enabled: { sentence: true, speaking: false } }))).toEqual({ sentence: 3, speaking: 0 });
+    // The extra counts towards the day's total, so a reload does not grant it twice.
+    expect(productionLeft(state({ used: { sentence: 6, speaking: 0 } }), 3)).toEqual({ sentence: 0, speaking: 6 });
+    expect(productionLeft(state(), 100)).toEqual({ sentence: MAX_PRODUCTION_PER_DAY, speaking: MAX_PRODUCTION_PER_DAY });
+  });
+
+  it("counts what one more step would add, only for words with nothing else today", () => {
+    const reviewed = (id: string, kind: CardKind, word = `w-${id}`): PracticeCard => ({
+      ...card(id, kind),
+      userWordId: word,
+      schedule: { ...createStoredSchedule(), due: "2026-12-01T10:00:00Z" },
+      wordReviewedAt: "2026-11-20T10:00:00Z",
+    });
+    const cards = [
+      ...["s1", "s2", "s3", "s4", "s5"].map((id) => reviewed(id, "sentence")),
+      reviewed("busy", "sentence", "w-busy"),
+      reviewed("busy-recall", "recall", "w-busy"),
+      reviewed("k1", "speaking"),
+    ];
+    const used = state({ used: { sentence: 3, speaking: 3 } });
+    // The step opens 3 sentence slots ("busy", "s1", "s2" by id); "busy" has its recall today.
+    expect(moreProductionCount(cards, used, 0)).toEqual({ sentence: 2, speaking: 1 });
+    expect(moreProductionCount(cards, state({ enabled: { sentence: false, speaking: false } }), 0)).toEqual({
+      sentence: 0,
+      speaking: 0,
+    });
+  });
+
+  it("speaking off + 100 mature words: nothing to review, new words still come (audit К1)", () => {
+    const mature = Array.from({ length: 100 }, (_, index): PracticeCard => ({
+      ...card(`speak-${index}`, "speaking"),
+      wordReviewedAt: "2026-11-20T10:00:00Z",
+    }));
+    const fresh = Array.from({ length: 6 }, (_, index) => card(`new-${index}`, "recognition"));
+    const kept = limitProductionCards([...mature, ...fresh], productionLeft(state({ enabled: { sentence: true, speaking: false } })));
+    const queue = buildPracticeQueue(kept, new Date(), { dayStart: new Date(Date.now() - 3_600_000) });
+    const reviews = queue.filter((item) => !isNewWordCard(item)).length;
+    expect(reviews).toBe(0);
+    const summary: PracticeSummary = {
+      dueWords: reviews,
+      reviewsToday: 0,
+      newReady: 6,
+      newToday: 0,
+      dailyMinutes: 15,
+      nextDueAt: null,
+      activeCards: 106,
+      dayStart: new Date().toISOString(),
+    };
+    expect(newWordAllowance(summary)).toBeGreaterThan(0);
   });
 
   it("rates from the feedback and never gives Easy", () => {

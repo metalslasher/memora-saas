@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import * as webpush from "web-push";
+import { productionAvailability } from "@/lib/memora/ai/production-service";
 import { pickReminderRecipients, reminderText, type ReminderCandidate } from "@/lib/memora/reminders";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -29,7 +30,13 @@ export async function POST(request: Request) {
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://memora-saas.vercel.app", publicKey, privateKey);
 
   const now = new Date();
-  const { data, error } = await admin.rpc("get_reminder_candidates", { p_now: now.toISOString() });
+  // Writing/speaking count as due only within the learner's quota, as in the practice.
+  const production = await productionAvailability();
+  const { data, error } = await admin.rpc("get_reminder_candidates", {
+    p_now: now.toISOString(),
+    p_sentence_available: production.sentence,
+    p_speaking_available: production.speaking,
+  });
   if (error) return NextResponse.json({ error: "candidates failed" }, { status: 500 });
 
   const candidates: ReminderCandidate[] = data.map((row) => ({
