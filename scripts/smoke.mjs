@@ -390,7 +390,7 @@ async function assertOnboarding(page) {
   await shotBoth(page, "onboarding-goals");
   await page.getByRole("button", { name: "Далі", exact: true }).click();
   await heading(page, "Скільки часу на день?");
-  await page.getByRole("tab", { name: "15 хв" }).click();
+  await page.getByRole("radio", { name: /^15 хв/ }).click();
   await shotBoth(page, "onboarding-minutes");
   await page.getByRole("button", { name: "Почати", exact: true }).click();
   await expect(page).toHaveURL(`${baseUrl}/app`, { timeout: 90000 });

@@ -173,6 +173,23 @@ input[type="number"] {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
+/*
+ * Phones and tablets: a screen-high column between the sticky header and the
+ * tab bar (main's top padding and pb-safe-nav subtracted), so a screen's main
+ * card can grow and keep its buttons at the bottom, in reach of the thumb.
+ */
+@media (max-width: 63.99rem) {
+  .fill-mobile {
+    min-height: calc(100dvh - 3.5rem - 1.25rem - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .fill-mobile {
+    min-height: calc(100dvh - 3.5rem - 2rem - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }

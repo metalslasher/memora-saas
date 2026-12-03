@@ -15,7 +15,7 @@ import { translationText } from "@/lib/memora/word-content";
 import { Button, Kbd } from "../shared-ui";
 import { prefetchEnglish, SpeakButton } from "../speech";
 import { formatError } from "../utils";
-import { AutoRating, CardTopBar, cardShellClass, ratingIntervals } from "./study-card";
+import { AutoRating, CardTopBar, cardShellClass, headwordClass, ratingIntervals } from "./study-card";
 import type { PracticeSession } from "./use-practice-session";
 
 function subscribe() {
@@ -258,10 +258,6 @@ export function ProductionCardView({ card, practice }: { card: PracticeCard; pra
 
   return (
     <article className={cardShellClass} data-testid="production-card">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent"
-      />
       <CardTopBar card={card} kindLabel={cardKindLabels[card.kind]} onPause={() => pause(card.id)} />
 
       <div className="flex flex-1 flex-col justify-center px-5 pb-4 pt-2 text-center md:px-10 md:pb-6">
@@ -269,7 +265,7 @@ export function ProductionCardView({ card, practice }: { card: PracticeCard; pra
           {isSpeaking ? "Скажи вголос речення з цим словом" : "Напиши своє речення з цим словом"}
         </p>
         <div className="mt-1.5 flex items-center justify-center gap-1">
-          <h2 className="text-2xl font-semibold tracking-tight md:text-[32px] md:leading-tight" lang="en">
+          <h2 className={`font-semibold tracking-tight ${headwordClass(card.lemma) || "text-2xl md:text-[32px] md:leading-tight"}`} lang="en">
             {card.lemma}
           </h2>
           <SpeakButton text={card.lemma} />

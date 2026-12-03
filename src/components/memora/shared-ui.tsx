@@ -462,7 +462,7 @@ export function PageHeader({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {/* Phones and tablets show the section title in the top bar already. */}
-        <h1 className="text-[28px] font-semibold tracking-tight max-lg:sr-only">{title}</h1>
+        <h1 className="font-display text-[26px] font-semibold tracking-tight max-lg:sr-only">{title}</h1>
         {description ? <p className="text-sm leading-6 text-muted lg:mt-1">{description}</p> : null}
       </div>
       {action ? <div className="flex shrink-0 gap-2">{action}</div> : null}
