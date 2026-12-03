@@ -28,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       sidebarCollapsed={cookieStore.get("memora-sidebar")?.value === "1"}
       streak={streak}
       timezone={profile.timezone}
+      timezoneAuto={profile.timezoneAuto}
     >
       {children}
     </AppShell>

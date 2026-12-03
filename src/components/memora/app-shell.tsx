@@ -50,10 +50,12 @@ type ShellProps = {
   streak: StreakSummary;
   dueCount: number;
   timezone: string;
+  /** false: the learner pinned a zone in Settings, so the browser zone is not saved. */
+  timezoneAuto: boolean;
   sidebarCollapsed: boolean;
 };
 
-export function AppShell({ children, email, streak, dueCount, timezone, sidebarCollapsed }: ShellProps) {
+export function AppShell({ children, email, streak, dueCount, timezone, timezoneAuto, sidebarCollapsed }: ShellProps) {
   const pathname = usePathname();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(sidebarCollapsed);
@@ -96,10 +98,11 @@ export function AppShell({ children, email, streak, dueCount, timezone, sidebarC
   useEffect(() => registerServiceWorker(), []);
 
   useEffect(() => {
+    if (!timezoneAuto) return;
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!browserZone || browserZone === timezone) return;
     void updateTimezoneAction(browserZone);
-  }, [timezone]);
+  }, [timezone, timezoneAuto]);
 
   function toggleSidebar() {
     setIsCollapsed((value) => {

@@ -4,7 +4,7 @@ import { normalizeBackupDocument, type BackupDocument } from "../backup";
 import { exportBackup, exportWordsCsv, restoreBackup } from "../data/backup";
 import { requireActionContext } from "../data/context";
 import { resetProgress, unlockSpeakingCards } from "../data/practice";
-import { updateDailyMinutes, updateSpeakingEnabled, updateTimezone } from "../data/profile";
+import { setTimezoneChoice, syncBrowserTimezone, updateDailyMinutes, updateSpeakingEnabled } from "../data/profile";
 import { deleteAllWords } from "../data/words";
 import { isValidTimezone, validateDailyMinutes } from "../validation";
 import { fail, ok, type ActionResult } from "./result";
@@ -37,12 +37,26 @@ export async function updateSpeakingAction(enabled: boolean): Promise<ActionResu
   }
 }
 
-/** Keeps "today" (streak, daily limits) in the learner's own timezone. */
+/** Keeps "today" (streak, daily limits) in the browser's timezone, unless the learner pinned one. */
 export async function updateTimezoneAction(timezone: string): Promise<ActionResult> {
   try {
     if (!isValidTimezone(timezone)) throw new Error("Невідомий часовий пояс.");
     const { supabase, user } = await requireActionContext();
-    await updateTimezone(supabase, user.id, timezone);
+    await syncBrowserTimezone(supabase, user.id, timezone);
+    return ok();
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Settings: "Автоматично" (follow the browser, given its current zone) or a pinned zone. */
+export async function setTimezoneAction(choice: { auto: boolean; timezone: string }): Promise<ActionResult> {
+  try {
+    if (typeof choice?.auto !== "boolean" || !isValidTimezone(choice.timezone)) {
+      throw new Error("Невідомий часовий пояс.");
+    }
+    const { supabase, user } = await requireActionContext();
+    await setTimezoneChoice(supabase, user.id, { auto: choice.auto, timezone: choice.timezone });
     return ok();
   } catch (error) {
     return fail(error);

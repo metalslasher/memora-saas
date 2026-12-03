@@ -12,6 +12,7 @@ import {
   resetProgressAction,
   restoreBackupAction,
   updateDailyMinutesAction,
+  setTimezoneAction,
   updateSpeakingAction,
 } from "@/lib/memora/actions/account";
 import {
@@ -25,6 +26,7 @@ import { parseBackupJson, previewBackup, type BackupDocument, type BackupPreview
 import { validatePassword } from "@/lib/memora/password-policy";
 import { DAILY_MINUTES_OPTIONS, newWordsPerDay } from "@/lib/memora/pace";
 import type { Goal } from "@/lib/memora/program";
+import { timezoneLabel, timezoneOptions } from "@/lib/memora/timezone";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useShell } from "./app-shell";
 import {
@@ -56,6 +58,7 @@ export function SettingsWorkspace({
   snapshot,
   speakingEnabled,
   reminders,
+  timezone,
 }: {
   counts: { words: number; reviews: number };
   email: string | null;
@@ -67,6 +70,7 @@ export function SettingsWorkspace({
   snapshot: string;
   speakingEnabled: boolean;
   reminders: { enabled: boolean; start: number; end: number };
+  timezone: { zone: string; auto: boolean };
 }) {
   useFreshSnapshot(snapshot);
   const { showError } = useShell();
@@ -96,7 +100,7 @@ export function SettingsWorkspace({
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:items-start">
-        <LearningPanel dailyMinutes={dailyMinutes} goals={goals} level={level} speakingEnabled={speakingEnabled} />
+        <LearningPanel dailyMinutes={dailyMinutes} goals={goals} level={level} speakingEnabled={speakingEnabled} timezone={timezone} />
         <div className="space-y-4 md:space-y-5">
           <RemindersPanel initial={reminders} />
           <AppPanel />
@@ -114,11 +118,13 @@ function LearningPanel({
   goals: initialGoals,
   level,
   speakingEnabled,
+  timezone,
 }: {
   dailyMinutes: number;
   goals: Goal[];
   level: { vocab: number; cefr: string; takenAt: string } | null;
   speakingEnabled: boolean;
+  timezone: { zone: string; auto: boolean };
 }) {
   const { showToast } = useShell();
   const [minutes, setMinutes] = useState(dailyMinutes);
@@ -198,10 +204,80 @@ function LearningPanel({
         </p>
       </div>
 
+      <TimezoneField initial={timezone} onError={setError} />
+
       <SpeakingSwitch initial={speakingEnabled} onError={setError} />
 
       {error ? <StatusBanner className="mt-4" tone="error" message={error} /> : null}
     </ShellPanel>
+  );
+}
+
+/**
+ * Timezone: where "today" ends (goal, streak, new words) and when reminders come.
+ * "Автоматично" follows the browser; a pinned zone is never overwritten by it.
+ */
+function TimezoneField({
+  initial,
+  onError,
+}: {
+  initial: { zone: string; auto: boolean };
+  onError: (message: string | null) => void;
+}) {
+  const router = useRouter();
+  const { showToast } = useShell();
+  const [choice, setChoice] = useState(initial);
+  const [isSaving, setIsSaving] = useState(false);
+  const [options, setOptions] = useState<Array<{ zone: string; label: string }>>([]);
+
+  useEffect(() => {
+    // The zone list comes from this browser (Intl), so it is built after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOptions(timezoneOptions(initial.zone));
+  }, [initial.zone]);
+
+  async function choose(value: string) {
+    const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const next = value === "auto" ? { auto: true, zone: browserZone } : { auto: false, zone: value };
+    if (next.auto === choice.auto && next.zone === choice.zone) return;
+    const previous = choice;
+    setChoice(next);
+    setIsSaving(true);
+    onError(null);
+    try {
+      unwrap(await setTimezoneAction({ auto: next.auto, timezone: next.zone }));
+      showToast("success", "Збережено.");
+      router.refresh();
+    } catch (saveError) {
+      setChoice(previous);
+      onError(formatError(saveError));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <label className="mt-4 block">
+      <FieldLabel>Часовий пояс</FieldLabel>
+      <select
+        className="mt-2 h-11 w-full rounded-field border border-line-strong bg-surface-1 px-3.5 text-[15px] text-text outline-none transition focus:border-accent disabled:opacity-50 sm:w-auto sm:min-w-72"
+        data-testid="timezone-select"
+        disabled={isSaving}
+        value={choice.auto ? "auto" : choice.zone}
+        onChange={(event) => void choose(event.target.value)}
+      >
+        <option value="auto">Автоматично · {timezoneLabel(choice.auto ? choice.zone : initial.zone)}</option>
+        {options.length > 0 ? (
+          options.map((option) => (
+            <option key={option.zone} value={option.zone}>
+              {option.label}
+            </option>
+          ))
+        ) : choice.auto ? null : (
+          <option value={choice.zone}>{timezoneLabel(choice.zone)}</option>
+        )}
+      </select>
+    </label>
   );
 }
 

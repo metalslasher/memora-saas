@@ -322,6 +322,7 @@ export type Database = {
           reminders_enabled: boolean
           speaking_enabled: boolean
           timezone: string
+          timezone_auto: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -341,6 +342,7 @@ export type Database = {
           reminders_enabled?: boolean
           speaking_enabled?: boolean
           timezone?: string
+          timezone_auto?: boolean
           updated_at?: string
         }
         Update: {
@@ -359,6 +361,7 @@ export type Database = {
           reminders_enabled?: boolean
           speaking_enabled?: boolean
           timezone?: string
+          timezone_auto?: boolean
           updated_at?: string
         }
         Relationships: []

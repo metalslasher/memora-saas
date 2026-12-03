@@ -599,6 +599,20 @@ async function assertSettings(page) {
   if (shouldMutate) await expect(page.getByTestId("settings-level")).toContainText("слів");
   await shot(page, "settings");
 
+  // Timezone: a pinned zone survives a reload (the browser zone no longer overwrites it); back to auto.
+  const zone = page.getByTestId("timezone-select");
+  await expect(zone).toHaveValue("auto");
+  if (shouldMutate) {
+    await zone.selectOption("Asia/Tokyo");
+    await expect(page.getByText("Збережено.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("timezone-select")).toHaveValue("Asia/Tokyo");
+    await page.getByTestId("timezone-select").selectOption("auto");
+    await expect(page.getByTestId("timezone-select")).toHaveValue("auto");
+    await page.reload();
+    await expect(page.getByTestId("timezone-select")).toHaveValue("auto");
+  }
+
   const speaking = page.getByTestId("speaking-switch");
   await expect(speaking).toHaveAttribute("aria-checked", "true");
   if (shouldMutate) {
